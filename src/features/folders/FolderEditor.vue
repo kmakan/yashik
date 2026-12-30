@@ -9,6 +9,7 @@ import SliderField from '../../ui/SliderField.vue';
 import SegmentedField from '../../ui/SegmentedField.vue';
 import ToggleField from '../../ui/ToggleField.vue';
 import ColorField from '../../ui/ColorField.vue';
+import { PRESETS, applyPreset } from './presets.js';
 
 const ctx = inject('yashik');
 const t = ctx.t;
@@ -207,6 +208,11 @@ async function removeFolder() {
 function close() {
   ctx.closeFolder();
 }
+
+function useSkin(preset) {
+  applyPreset(draft, preset);
+  ctx.notify(t('presets.applied', { name: t(preset.nameKey) }), 'ok');
+}
 </script>
 
 <template>
@@ -227,6 +233,26 @@ function close() {
     <div class="section">
       <div class="section-title">{{ t('editor.section.preview') }}</div>
       <WidgetPreview :folder="draft" :resolved="resolved" />
+    </div>
+
+    <!-- Скины -->
+    <div class="section">
+      <div class="section-title">{{ t('presets.title') }}</div>
+      <div class="card">
+        <div class="row wrap" style="gap: 8px">
+          <button
+            v-for="preset in PRESETS"
+            :key="preset.id"
+            class="btn small"
+            type="button"
+            :title="t(preset.nameKey)"
+            @click="useSkin(preset)"
+          >
+            <span class="color-preview" :style="{ background: preset.swatch, marginRight: '6px' }"></span>{{ t(preset.nameKey) }}
+          </button>
+        </div>
+        <p class="hint" style="margin-top: 8px">{{ t('presets.hint') }}</p>
+      </div>
     </div>
 
     <!-- Основное -->
