@@ -14,6 +14,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import android.util.TypedValue
 import android.widget.RemoteViews
@@ -82,6 +83,15 @@ class FolderWidgetProvider : AppWidgetProvider() {
                 }
                 rv.setRemoteAdapter(widgetId, R.id.yashik_grid, serviceIntent)
                 rv.setEmptyView(R.id.yashik_grid, R.id.yashik_empty)
+                val templateIntent = Intent(ctx, WidgetClickReceiver::class.java).apply {
+                    action = WidgetClickReceiver.ACTION_CLICK
+                }
+                var templateFlags = PendingIntent.FLAG_UPDATE_CURRENT
+                if (android.os.Build.VERSION.SDK_INT >= 31) templateFlags = templateFlags or PendingIntent.FLAG_MUTABLE
+                rv.setPendingIntentTemplate(
+                    R.id.yashik_grid,
+                    PendingIntent.getBroadcast(ctx, 0, templateIntent, templateFlags)
+                )
                 rv.setInt(R.id.yashik_grid, "setNumColumns", folder.columns)
 
                 rv.setOnClickPendingIntent(R.id.yashik_root, openEditorIntent(ctx, folder.id, widgetId))

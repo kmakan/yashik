@@ -77,35 +77,12 @@ class FolderViewsFactory(private val ctx: Context, private val widgetId: Int) : 
         val hpad = (f.gapXDp * density / 2f).toInt()
         val vpad = (f.gapYDp * density / 2f).toInt()
         rv.setViewPadding(R.id.yashik_item_root, hpad, vpad, hpad, vpad)
-        rv.setOnClickPendingIntent(R.id.yashik_item_root, launchIntent(app, position))
+        val fillIn = Intent().apply {
+            putExtra(WidgetClickReceiver.EXTRA_PKG, app.pkg)
+            putExtra(WidgetClickReceiver.EXTRA_ACTIVITY, app.activity)
+        }
+        rv.setOnClickFillInIntent(R.id.yashik_item_root, fillIn)
         return rv
-    }
-
-    private fun launchIntent(app: WidgetApp, position: Int): PendingIntent {
-        var intent: Intent? = null
-        if (app.activity.isNotEmpty()) {
-            intent = Intent(Intent.ACTION_MAIN).apply {
-                addCategory(Intent.CATEGORY_LAUNCHER)
-                component = ComponentName(app.pkg, app.activity)
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
-            }
-        }
-        if (intent == null) {
-            intent = ctx.packageManager.getLaunchIntentForPackage(app.pkg)
-        }
-        if (intent == null) {
-            intent = Intent(Intent.ACTION_MAIN).apply {
-                addCategory(Intent.CATEGORY_LAUNCHER)
-                component = ComponentName(app.pkg, app.activity)
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-        }
-        return PendingIntent.getActivity(
-            ctx,
-            widgetId * 1000 + position,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
     }
 
     override fun getLoadingView(): RemoteViews? = null

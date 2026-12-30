@@ -23,6 +23,12 @@ RECEIVER = """
             android:exported="false" />
 """
 
+CLICK_RECEIVER = """
+        <receiver
+            android:name=".WidgetClickReceiver"
+            android:exported="false" />
+"""
+
 QUERIES = """
     <queries>
         <intent>
@@ -38,6 +44,11 @@ def main():
     with open(path, "r", encoding="utf-8") as f:
         text = f.read()
     changed = False
+    if "WidgetClickReceiver" not in text:
+        if "</application>" not in text:
+            sys.exit("в манифесте нет </application>: " + path)
+        text = text.replace("</application>", CLICK_RECEIVER + "    </application>", 1)
+        changed = True
     if "FolderWidgetProvider" not in text:
         if "</application>" not in text:
             sys.exit("в манифесте нет </application>: " + path)
