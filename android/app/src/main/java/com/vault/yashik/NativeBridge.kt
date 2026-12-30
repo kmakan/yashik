@@ -27,6 +27,17 @@ class NativeBridge(private val activity: Activity) {
     private data class Item(val pkg: String, val activity: String, val label: String)
 
     @JavascriptInterface
+    fun windowInsets(): String {
+        val d = ctx.resources.displayMetrics.density
+        val o = JSONObject()
+        o.put("top", ScreenInsets.topPx / d)
+        o.put("bottom", ScreenInsets.bottomPx / d)
+        o.put("left", ScreenInsets.leftPx / d)
+        o.put("right", ScreenInsets.rightPx / d)
+        return o.toString()
+    }
+
+    @JavascriptInterface
     fun listApps(): String {
         val pm = ctx.packageManager
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)

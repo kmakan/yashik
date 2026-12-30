@@ -43,7 +43,11 @@ textarea {
   justify-content: space-between;
   gap: 10px;
   padding: 14px 16px 10px;
-  padding-top: max(14px, env(safe-area-inset-top));
+  padding-top: calc(14px + var(--inset-top, 0px));
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
 }
 
 .app-brand {

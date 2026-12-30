@@ -33,8 +33,24 @@ watch(uiTheme, function (mode) {
   applyTheme(mode);
 });
 
+// Отступы системных панелей: Android WebView не поддерживает
+// env(safe-area-inset-*), поэтому берём пиксели из натива и отдаём в CSS.
+function applyInsets() {
+  try {
+    const ins = ctx.native.windowInsets();
+    const st = document.documentElement.style;
+    st.setProperty('--inset-top', (Number(ins.top) || 0) + 'px');
+    st.setProperty('--inset-bottom', (Number(ins.bottom) || 0) + 'px');
+  } catch (e) {
+    // не критично: на десктопе моста нет
+  }
+}
+
 onMounted(function () {
   applyTheme(uiTheme.value);
+  applyInsets();
+  window.addEventListener('resize', applyInsets);
+  setTimeout(applyInsets, 400);
 });
 </script>
 
