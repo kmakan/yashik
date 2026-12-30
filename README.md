@@ -5,6 +5,17 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Репозитории: GitHub `github.com/kmakan/yashik` · GitVerse `gitverse.ru/maksim/yashik`.
 
+## Скриншоты
+
+| Редактор папки | Виджет на главном экране |
+|---|---|
+| ![Редактор папки](docs/screenshots/editor.png) | ![Виджет](docs/screenshots/widget.png) |
+
+Виджет на Motorola Edge 70 Max (Android 17, Material You): акцент темы
+применён к иконкам Adobe Scan, AppSend и ARK; у AmneziaWG полноформатный
+`foreground`, поэтому сработал фолбэк на оригинальную иконку вместо
+сплошного квадрата.
+
 ## Зачем
 
 [Folder Widget — Large Folders](https://play.google.com/store/apps/details?id=pub.hanks.appfolderwidget)
@@ -20,8 +31,11 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Силуэт для тонировки: `adaptive` (monochrome, иначе передний план),
 `alpha` (по прозрачности — как fallback лаунчера Moto), `luma` (по яркости,
-с авто-инверсией для светлых иконок). Под иконкой — прозрачный фон,
-поверхность темы или свой цвет с прозрачностью.
+с авто-инверсией для светлых иконок). Если слой даёт сплошной квадрат
+(полноформатный `foreground`), Ящик сам пробует яркость всего значка, а если
+и она однородна — показывает оригинальную иконку вместо бессмысленного
+квадрата. Под иконкой — прозрачный фон, поверхность темы или свой цвет
+с прозрачностью.
 
 ## Возможности v0.1.0
 

@@ -28,6 +28,14 @@ export function createNative() {
         return '';
       }
     },
+    silhouetteDataUrl(pkg, activity, sizePx, silhouette) {
+      if (!b || !b.silhouetteDataUrl) return '';
+      try {
+        return b.silhouetteDataUrl(pkg, activity, sizePx || 96, silhouette || 'adaptive') || '';
+      } catch (e) {
+        return '';
+      }
+    },
     themeColors() {
       if (!b) {
         return { accent: '#A6C8FF', surface: '#273141', isNight: true, available: false };

@@ -71,20 +71,20 @@ object IconTinting {
             if (hit != null && !hit.isRecycled) return hit
         }
         val drawable = loadIcon(ctx, pkg, activity) ?: return null
-        val bitmap = renderDrawable(drawable, spec, sizePx, accent, surface)
+        val bitmap = renderDrawable(drawable, spec, sizePx, accent, surface, pkg)
         synchronized(cache) {
             cache[key] = bitmap
         }
         return bitmap
     }
 
-    private fun renderDrawable(d: Drawable, spec: Spec, sizePx: Int, accent: Int, surface: Int): Bitmap {
+    private fun renderDrawable(d: Drawable, spec: Spec, sizePx: Int, accent: Int, surface: Int, pkg: String): Bitmap {
         val tint: Int? = when (spec.mode) {
             "none" -> null
             "custom" -> YashikColors.parseHex(spec.colorHex, accent)
             else -> accent
         }
-        return if (tint != null) renderTinted(d, spec, tint, sizePx, surface) else renderPlain(d, spec, sizePx)
+        return if (tint != null) renderTinted(d, spec, tint, sizePx, surface, pkg) else renderPlain(d, spec, sizePx)
     }
 
     private fun renderPlain(d: Drawable, spec: Spec, sizePx: Int): Bitmap {
@@ -102,7 +102,7 @@ object IconTinting {
         return applyOpacity(masked, spec.opacity)
     }
 
-    private fun renderTinted(d: Drawable, spec: Spec, tint: Int, sizePx: Int, surface: Int): Bitmap {
+    private fun renderTinted(d: Drawable, spec: Spec, tint: Int, sizePx: Int, surface: Int, pkg: String): Bitmap {
         val out = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
 
@@ -120,7 +120,25 @@ object IconTinting {
 
         val scale = spec.scale.coerceIn(40, 160) / 100f
         val glyphSize = (if (hasBg) sizePx * 0.80f * scale else sizePx * scale).toInt().coerceAtLeast(8)
-        val mask = buildMask(d, spec.silhouette, glyphSize)
+        var mask = buildMask(d, spec.silhouette, glyphSize)
+        // Если слой дал сплошной квадрат (полноформатный foreground / фон без
+        // прозрачности) — пробуем яркость всего значка, иначе показываем оригинал.
+        val maskCoverage = coverage(mask)
+        if (maskCoverage > 0.80f) {
+            if (spec.silhouette == "luma") {
+                mask.recycle()
+                return renderPlain(d, spec, sizePx)
+            }
+            val alt = buildMask(d, "luma", glyphSize)
+            if (coverage(alt) < 0.85f) {
+                mask.recycle()
+                mask = alt
+            } else {
+                mask.recycle()
+                alt.recycle()
+                return renderPlain(d, spec, sizePx)
+            }
+        }
         val tinted = tintMask(mask, tint)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.alpha = (255 * spec.opacity.coerceIn(0f, 1f)).toInt()
@@ -131,11 +149,37 @@ object IconTinting {
         return out
     }
 
+    /// Маска-силуэт для предпросмотра в интерфейсе (белая с альфой).
+    fun maskBitmap(ctx: Context, pkg: String, activity: String, silhouette: String, sizePx: Int): Bitmap? {
+        val d = loadIcon(ctx, pkg, activity) ?: return null
+        return buildMask(d, silhouette, sizePx.coerceIn(16, 256))
+    }
+
+    private fun coverage(bmp: Bitmap): Float {
+        var opaque = 0
+        var total = 0
+        var y = 0
+        while (y < bmp.height) {
+            var x = 0
+            while (x < bmp.width) {
+                total++
+                if (Color.alpha(bmp.getPixel(x, y)) > 24) opaque++
+                x += 3
+            }
+            y += 3
+        }
+        return if (total == 0) 0f else opaque.toFloat() / total
+    }
+
     /// Силуэт-маска (белая с альфой), из которой потом получается цвет иконки.
     private fun buildMask(d: Drawable, silhouette: String, size: Int): Bitmap {
         val base: Drawable = if (d is AdaptiveIconDrawable) {
-            val mono: Drawable? = if (Build.VERSION.SDK_INT >= 33) d.monochrome else null
-            if (mono != null) mono else d.foreground
+            if (silhouette == "luma") {
+                d
+            } else {
+                val mono: Drawable? = if (Build.VERSION.SDK_INT >= 33) d.monochrome else null
+                if (mono != null) mono else d.foreground
+            }
         } else {
             d
         }

@@ -7,6 +7,8 @@ const t = ctx.t;
 const state = ctx.state;
 
 const selectedFolderId = ref('');
+const pinMessage = ref('');
+const pinError = ref(false);
 
 const folders = computed(function () {
   if (!state.catalog) return [];
@@ -26,12 +28,15 @@ function folderName(id) {
 
 async function pin() {
   if (!effectiveFolderId.value) return;
+  pinMessage.value = '';
+  pinError.value = false;
   try {
     const res = await ctx.pinFolder(effectiveFolderId.value);
     if (res && res.requested) {
-      ctx.notify(t('widgets.requested'), 'ok');
+      pinMessage.value = t('widgets.requested');
     } else if (res && res.supported === false && res.reason !== 'desktop') {
-      ctx.notify(t('widgets.unsupported'), 'error');
+      pinMessage.value = t('widgets.unsupported');
+      pinError.value = true;
     }
   } catch (e) {
     ctx.notify(t('toast.error', { error: String(e) }), 'error');
@@ -72,7 +77,9 @@ async function refresh() {
         >
           + {{ t('widgets.pin.button') }}
         </button>
-        <p class="hint" style="margin-top: 8px">{{ t('widgets.unsupported') }}</p>
+        <p v-if="pinMessage" class="hint" :class="{ 'field-error': pinError }" style="margin-top: 8px">
+          {{ pinMessage }}
+        </p>
       </div>
     </div>
 

@@ -82,6 +82,27 @@ class NativeBridge(private val activity: Activity) {
     }
 
     @JavascriptInterface
+    fun silhouetteDataUrl(pkg: String, activityName: String, sizePx: Int, silhouette: String): String {
+        val size = sizePx.coerceIn(24, 256)
+        val key = "sil|" + pkg + "/" + activityName + "/" + size + "/" + silhouette
+        val cached = iconCache[key]
+        if (cached != null) return cached
+        if (IconTinting.loadIcon(ctx, pkg, activityName) == null) return ""
+        val bmp = IconTinting.maskBitmap(ctx, pkg, activityName, silhouette, size) ?: return ""
+        return try {
+            val bos = ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, bos)
+            bmp.recycle()
+            val url = "data:image/png;base64," + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP)
+            if (iconCache.size > 400) iconCache.clear()
+            iconCache[key] = url
+            url
+        } catch (e: Throwable) {
+            ""
+        }
+    }
+
+    @JavascriptInterface
     fun themeColors(): String {
         val o = JSONObject()
         o.put("accent", YashikColors.toHex(YashikColors.themeAccent(ctx)))

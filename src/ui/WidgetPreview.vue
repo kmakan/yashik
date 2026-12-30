@@ -28,6 +28,24 @@ function iconUrl(app) {
   return iconCache[key];
 }
 
+const maskCache = {};
+// Маска-силуэт с устройства (как реально красит виджет). На десктопе пусто —
+// превью откатывается к CSS-маске по иконке.
+function silhouetteUrl(app) {
+  const silhouette = icons.value.tint.silhouette || 'adaptive';
+  const key = app.package + '/' + app.activity + '/' + silhouette;
+  if (maskCache[key] === undefined) {
+    let url = '';
+    try {
+      url = ctx.native.silhouetteDataUrl(app.package, app.activity, 96, silhouette) || '';
+    } catch (e) {
+      url = '';
+    }
+    maskCache[key] = url || iconUrl(app);
+  }
+  return maskCache[key];
+}
+
 const apps = computed(function () {
   const list = props.folder.apps || [];
   if (props.folder.layout.sort === 'name' || props.folder.layout.sort === 'nameDesc') {
@@ -180,13 +198,13 @@ defineExpose({ iconCache });
           <div :style="Object.assign({}, iconBoxStyle(), tintEnabled() ? { background: iconBgColor() } : iconShapeStyle())">
             <template v-if="tintEnabled()">
               <div
-                v-if="iconUrl(app)"
+                v-if="silhouetteUrl(app)"
                 :style="{
                   width: '78%',
                   height: '78%',
                   background: tintColor(),
-                  WebkitMaskImage: 'url(' + iconUrl(app) + ')',
-                  maskImage: 'url(' + iconUrl(app) + ')',
+                  WebkitMaskImage: 'url(' + silhouetteUrl(app) + ')',
+                  maskImage: 'url(' + silhouetteUrl(app) + ')',
                   WebkitMaskSize: 'contain',
                   maskSize: 'contain',
                   WebkitMaskRepeat: 'no-repeat',
