@@ -2,6 +2,7 @@
 // Редактор папки: всё оформление одной папки. Состояние — локальный черновик,
 // наружу уходит только по «Сохранить» (одна команда Rust save_folder).
 import { computed, inject, onMounted, reactive, ref, watch } from 'vue';
+import { askConfirm } from '../../ui/confirm.js';
 import AppPicker from './AppPicker.vue';
 import WidgetPreview from '../../ui/WidgetPreview.vue';
 import TintPicker from '../../ui/TintPicker.vue';
@@ -195,7 +196,7 @@ async function save() {
 }
 
 async function removeFolder() {
-  if (!window.confirm(t('editor.deleteConfirm', { name: draft.name || '?' }))) return;
+  if (!(await askConfirm(t('editor.deleteConfirm', { name: draft.name || '?' }), t('common.delete')))) return;
   try {
     await ctx.deleteFolder(draft.id);
     ctx.notify(t('toast.deleted'), 'ok');

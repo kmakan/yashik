@@ -1,6 +1,7 @@
 <script setup>
 // Список папок: карточки, действия, создание. Редактор — отдельный компонент.
 import { computed, inject } from 'vue';
+import { askConfirm } from '../../ui/confirm.js';
 import FolderEditor from './FolderEditor.vue';
 
 const ctx = inject('yashik');
@@ -45,7 +46,7 @@ async function duplicate(folder) {
 }
 
 async function remove(folder) {
-  if (!window.confirm(t('folders.delete.confirm', { name: folder.name }))) return;
+  if (!(await askConfirm(t('folders.delete.confirm', { name: folder.name }), t('common.delete')))) return;
   try {
     await ctx.deleteFolder(folder.id);
     ctx.notify(t('toast.deleted'), 'ok');

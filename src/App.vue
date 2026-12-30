@@ -3,6 +3,7 @@
 // папки/цвета — только навигация и тема (ADR-001).
 import { computed, inject, onMounted, watch } from 'vue';
 import IconGlyph from './ui/IconGlyph.vue';
+import ConfirmDialog from './ui/ConfirmDialog.vue';
 import { applyTheme } from './themes/index.js';
 
 const props = defineProps({
@@ -110,6 +111,8 @@ onMounted(function () {
         <span class="app-tab-label">{{ t(feature.titleKey) }}</span>
       </button>
     </nav>
+
+    <ConfirmDialog />
 
     <div class="toast-wrap">
       <div

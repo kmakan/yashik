@@ -1,6 +1,7 @@
 <script setup>
 // Экспорт/импорт каталога папок в JSON (тот же формат, что folders.json).
 import { inject, onMounted, ref } from 'vue';
+import { askConfirm } from '../../ui/confirm.js';
 
 const ctx = inject('yashik');
 const t = ctx.t;
@@ -54,7 +55,7 @@ async function doImport() {
 }
 
 async function resetAll() {
-  if (!window.confirm(t('backup.reset.confirm'))) return;
+  if (!(await askConfirm(t('backup.reset.confirm'), t('common.delete')))) return;
   try {
     await ctx.resetData();
     await loadExport();
