@@ -77,9 +77,12 @@ class FolderWidgetProvider : AppWidgetProvider() {
                 val bottomPad = pad + if (titleVisible && folder.titlePosition == "bottom") titleHeightPx else 0
                 rv.setViewPadding(R.id.yashik_content, pad, topPad, pad, bottomPad)
 
+                // data-URI уникален для каждой перерисовки: иначе RemoteViewsAdapter
+                // переиспользует старый адаптер (кэш по filterEquals) и держит прежние
+                // RemoteViews коллекции до переустановки приложения.
                 val serviceIntent = Intent(ctx, FolderWidgetService::class.java).apply {
                     putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                    data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+                    data = Uri.parse("yashik://widget/" + widgetId + "/" + System.currentTimeMillis())
                 }
                 rv.setRemoteAdapter(widgetId, R.id.yashik_grid, serviceIntent)
                 rv.setEmptyView(R.id.yashik_grid, R.id.yashik_empty)
