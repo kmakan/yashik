@@ -3,7 +3,10 @@
 **Папки на главном экране Android с настоящей тонировкой иконок.**
 Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
-Репозитории: GitHub `github.com/kmakan/yashik` · GitVerse `gitverse.ru/maksim/yashik`.
+Репозитории: GitHub `https://github.com/kmakan/yashik` · GitVerse `https://gitverse.ru/maksim/yashik`.
+
+Скачать APK: `https://github.com/kmakan/yashik/releases/download/v0.1.0/yashik-0.1.0.apk`
+(зеркало: `https://gitverse.ru/maksim/yashik/releases/download/v0.1.0/yashik-0.1.0.apk`).
 
 ## Скриншоты
 
