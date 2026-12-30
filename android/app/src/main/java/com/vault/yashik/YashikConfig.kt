@@ -16,6 +16,8 @@ data class WidgetFolder(
     val apps: List<WidgetApp>,
     // сетка
     val columns: Int,
+    val autoGrid: Boolean,
+    val rows: Int,
     val iconSizeDp: Int,
     val gapXDp: Int,
     val gapYDp: Int,
@@ -122,6 +124,8 @@ object YashikConfig {
             name = obj.optString("name", "").trim(),
             apps = apps,
             columns = layout.optInt("columns", 3).coerceIn(1, 8),
+            autoGrid = layout.optBoolean("autoGrid", true),
+            rows = layout.optInt("rows", 0).coerceIn(0, 12),
             iconSizeDp = layout.optInt("iconSize", 48).coerceIn(28, 96),
             gapXDp = layout.optInt("gapX", 8).coerceIn(0, 32),
             gapYDp = layout.optInt("gapY", 8).coerceIn(0, 32),

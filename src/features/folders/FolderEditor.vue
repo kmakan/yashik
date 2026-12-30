@@ -318,7 +318,9 @@ function useSkin(preset) {
     <div class="section">
       <div class="section-title">{{ t('editor.section.grid') }}</div>
       <div class="card">
-        <SliderField v-model="draft.layout.columns" :label="t('editor.columns')" :min="1" :max="8" :step="1" />
+        <ToggleField v-model="draft.layout.autoGrid" :label="t('editor.autoGrid')" />
+        <p v-if="draft.layout.autoGrid" class="hint">{{ t('editor.autoGrid.hint') }}</p>
+        <SliderField v-if="!draft.layout.autoGrid" v-model="draft.layout.columns" :label="t('editor.columns')" :min="1" :max="8" :step="1" />
         <SliderField v-model="draft.layout.rows" :label="t('editor.rows')" :min="0" :max="12" :step="1" />
         <SliderField v-model="draft.layout.iconSize" :label="t('editor.iconSize')" :min="28" :max="96" :step="2" />
         <SliderField v-model="draft.layout.gapX" :label="t('editor.gapX')" :min="0" :max="32" :step="1" />

@@ -72,6 +72,8 @@ export default {
 
   'editor.section.grid': 'Grid',
   'editor.columns': 'Columns',
+  'editor.autoGrid': 'Columns fit widget width',
+  'editor.autoGrid.hint': 'Stretch the widget wide — icons go in one row; squeeze it to one column — icons go in one column. Columns are computed from widget width, so the manual slider below is disabled.',
   'editor.rows': 'Rows (0 — content height)',
   'editor.iconSize': 'Icon size, dp',
   'editor.gapX': 'Column gap, dp',

@@ -126,11 +126,15 @@ const titleStyle = computed(function () {
 function iconBoxStyle() {
   const l = layout.value;
   const size = Math.round((l.iconSize * Number(icons.value.scale || 100)) / 100);
+  const shape = icons.value.shape;
+  let radius = '22%';
+  if (shape === 'circle') radius = '50%';
+  else if (shape === 'squircle') radius = '30%';
   const style = {
     width: size + 'px',
     height: size + 'px',
     opacity: Number(icons.value.opacity == null ? 1 : icons.value.opacity),
-    borderRadius: '22%',
+    borderRadius: radius,
     overflow: 'hidden',
     display: 'flex',
     alignItems: 'center',

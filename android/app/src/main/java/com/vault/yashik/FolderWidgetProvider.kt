@@ -95,7 +95,10 @@ class FolderWidgetProvider : AppWidgetProvider() {
                     R.id.yashik_grid,
                     PendingIntent.getBroadcast(ctx, 0, templateIntent, templateFlags)
                 )
-                rv.setInt(R.id.yashik_grid, "setNumColumns", folder.columns)
+                rv.setInt(R.id.yashik_grid, "setNumColumns", gridColumns(folder, wDp))
+                if (folder.rows > 0) {
+                    rv.setInt(R.id.yashik_grid, "setNumRows", folder.rows)
+                }
 
                 rv.setOnClickPendingIntent(R.id.yashik_root, openEditorIntent(ctx, folder.id, widgetId))
 
@@ -104,6 +107,15 @@ class FolderWidgetProvider : AppWidgetProvider() {
             } catch (e: Throwable) {
                 Log.e(TAG, "updateWidget(" + widgetId + "): " + e.message)
             }
+        }
+
+        /// Колонки сетки: вручную или по ширине виджета (растянули — больше
+        /// колонок, сжали — меньше, вплоть до одной).
+        private fun gridColumns(folder: WidgetFolder, wDp: Int): Int {
+            if (!folder.autoGrid) return folder.columns
+            val avail = (wDp - 2 * folder.paddingDp).coerceAtLeast(24)
+            val cell = (folder.iconSizeDp + folder.gapXDp).coerceAtLeast(8)
+            return (avail / cell).coerceIn(1, 12)
         }
 
         private fun openEditorIntent(ctx: Context, folderId: String, widgetId: Int): PendingIntent {

@@ -181,7 +181,11 @@ impl Default for FolderApp {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Layout {
+    /// Число колонок при ручной сетке (`auto_grid = false`).
     pub columns: u32,
+    /// Колонки считаются по ширине виджета (растянули широко — значки в одну
+    /// строку, сжали — в одну колонку). При true `columns` не используется.
+    pub auto_grid: bool,
     /// 0 = высота под содержимое (прокрутка).
     pub rows: u32,
     pub icon_size: u32,
@@ -199,6 +203,7 @@ impl Default for Layout {
     fn default() -> Self {
         Layout {
             columns: 3,
+            auto_grid: true,
             rows: 0,
             icon_size: 48,
             gap_x: 8,
@@ -544,6 +549,7 @@ mod tests {
         let layout = &v["layout"];
         assert!(layout.get("iconSize").is_some());
         assert!(layout.get("gapX").is_some());
+        assert!(layout.get("autoGrid").is_some());
         assert!(v["icons"]["tint"]["mode"] == "auto");
         assert!(v["icons"]["tintBg"]["kind"] == "theme");
         assert!(v["title"]["visible"] == true);
@@ -556,6 +562,7 @@ mod tests {
         c.normalize();
         let f = &c.folders[0];
         assert_eq!(f.layout.columns, 3);
+        assert!(f.layout.auto_grid);
         assert_eq!(f.shape.kind, "rounded");
         assert_eq!(f.icons.tint.mode, "auto");
         assert_eq!(f.apps[0].label, "");
