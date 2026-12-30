@@ -1,0 +1,89 @@
+<script setup>
+// Каркас: шапка, текущая фича, нижние вкладки, тосты. Ни одного правила про
+// папки/цвета — только навигация и тема (ADR-001).
+import { computed, inject, onMounted, watch } from 'vue';
+import IconGlyph from './ui/IconGlyph.vue';
+import { applyTheme } from './themes/index.js';
+
+const props = defineProps({
+  features: { type: Array, required: true },
+});
+
+const ctx = inject('yashik');
+const t = ctx.t;
+const state = ctx.state;
+
+const current = computed(function () {
+  for (let i = 0; i < props.features.length; i++) {
+    if (props.features[i].id === state.tab) return props.features[i];
+  }
+  return props.features[0];
+});
+
+const currentView = computed(function () {
+  return current.value ? current.value.view : null;
+});
+
+const uiTheme = computed(function () {
+  if (state.catalog && state.catalog.settings) return state.catalog.settings.uiTheme;
+  return 'system';
+});
+
+watch(uiTheme, function (mode) {
+  applyTheme(mode);
+});
+
+onMounted(function () {
+  applyTheme(uiTheme.value);
+});
+</script>
+
+<template>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="app-brand">
+        <span class="app-title">{{ t('app.name') }}</span>
+        <span class="app-tagline">{{ t('app.tagline') }}</span>
+      </div>
+      <span class="app-version">v{{ state.version }}</span>
+    </header>
+
+    <main class="app-main">
+      <div v-if="!state.ready" class="hint" style="padding: 30px; text-align: center">
+        {{ t('common.loading') }}
+      </div>
+
+      <div v-else-if="state.error" class="card" style="margin-top: 14px">
+        <div class="field-error">{{ t('common.error') }}: {{ state.error }}</div>
+        <button class="btn" type="button" style="margin-top: 10px" @click="ctx.reload()">{{ t('common.retry') }}</button>
+      </div>
+
+      <component v-else-if="currentView" :is="currentView" />
+    </main>
+
+    <nav class="app-tabs">
+      <button
+        v-for="feature in features"
+        :key="feature.id"
+        type="button"
+        class="app-tab"
+        :class="{ active: feature.id === state.tab }"
+        @click="ctx.setTab(feature.id)"
+      >
+        <span class="app-tab-icon"><IconGlyph :name="feature.icon" /></span>
+        <span class="app-tab-label">{{ t(feature.titleKey) }}</span>
+      </button>
+    </nav>
+
+    <div class="toast-wrap">
+      <div
+        v-for="item in ctx.toast.box.items"
+        :key="item.id"
+        class="toast"
+        :class="item.kind"
+      >
+        {{ item.text }}
+      </div>
+    </div>
+  </div>
+</template>

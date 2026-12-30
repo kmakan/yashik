@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/tauri-apps/tauri/dev/crates/tauri-config-schema/schema.json",
+  "productName": "Yashik",
+  "version": "0.1.0",
+  "identifier": "com.vault.yashik",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Ящик",
+        "width": 420,
+        "height": 860,
+        "minWidth": 360,
+        "minHeight": 560,
+        "devtools": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "shortDescription": "Папки на главном экране Android с тонировкой иконок",
+    "longDescription": "Ящик — виджеты-папки для рабочего стола Android: сетка приложений, фон, форма, подписи и единый цвет иконок (как в теме, из палитры или по HEX-коду)."
+  }
+}

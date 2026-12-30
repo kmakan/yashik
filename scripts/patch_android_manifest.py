@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Патч AndroidManifest.xml сгенерированного Tauri-проекта: receiver виджета,
+service коллекции и <queries> для списка приложений. Идемпотентно."""
+import sys
+
+RECEIVER = """
+        <receiver
+            android:name=".FolderWidgetProvider"
+            android:exported="true"
+            android:label="@string/yashik_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vault.yashik.action.REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/yashik_widget_info" />
+        </receiver>
+
+        <service
+            android:name=".FolderWidgetService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
+"""
+
+QUERIES = """
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+"""
+
+
+def main():
+    path = sys.argv[1]
+    with open(path, "r", encoding="utf-8") as f:
+        text = f.read()
+    changed = False
+    if "FolderWidgetProvider" not in text:
+        if "</application>" not in text:
+            sys.exit("в манифесте нет </application>: " + path)
+        text = text.replace("</application>", RECEIVER + "    </application>", 1)
+        changed = True
+    if "<queries>" not in text:
+        if "</manifest>" not in text:
+            sys.exit("в манифесте нет </manifest>: " + path)
+        text = text.replace("</manifest>", QUERIES + "</manifest>", 1)
+        changed = True
+    if changed:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        print("manifest patched: " + path)
+    else:
+        print("manifest already patched: " + path)
+
+
+if __name__ == "__main__":
+    main()

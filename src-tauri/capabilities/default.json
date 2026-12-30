@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Ящик: только ядро Tauri, без плагинов (нативные функции — через JS-мост Android)",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

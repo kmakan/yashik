@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+# Оболочка Tauri — отдельный crate со своим target (GUI-стек), в тесты ядра не входит.
+exclude = ["src-tauri"]
+members = [
+    "crates/yashik-model",
+    "crates/yashik-theme",
+    "crates/yashik-store",
+]

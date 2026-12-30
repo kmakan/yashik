@@ -1,0 +1,221 @@
+package com.vault.yashik
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.net.Uri
+import android.util.Log
+import android.util.TypedValue
+import android.widget.RemoteViews
+
+// Провайдер виджета-папки. Рисует фон (форма/цвет/рамка/имя) в bitmap и
+// отдаёт сетку приложений через FolderWidgetService (GridView-коллекция).
+class FolderWidgetProvider : AppWidgetProvider() {
+    companion object {
+        const val ACTION_REFRESH = "com.vault.yashik.action.REFRESH"
+        const val ACTION_OPEN_FOLDER = "com.vault.yashik.action.OPEN_FOLDER"
+        const val EXTRA_FOLDER_ID = "folderId"
+        private const val TAG = "YashikWidget"
+
+        fun component(ctx: Context): ComponentName = ComponentName(ctx, FolderWidgetProvider::class.java)
+
+        fun updateAll(ctx: Context) {
+            val mgr = AppWidgetManager.getInstance(ctx)
+            val ids = mgr.getAppWidgetIds(component(ctx))
+            for (id in ids) updateWidget(ctx, mgr, id)
+        }
+
+        /// Папка виджета: привязка w_<id> → активная папка → первая папка каталога.
+        fun resolveFolder(ctx: Context, widgetId: Int): WidgetFolder? {
+            val mapped = WidgetPrefs.folderFor(ctx, widgetId)
+            val active = WidgetPrefs.activeFolder(ctx)
+            return YashikConfig.folderById(ctx, mapped)
+                ?: YashikConfig.folderById(ctx, active)
+                ?: YashikConfig.firstFolder(ctx)
+        }
+
+        fun updateWidget(ctx: Context, mgr: AppWidgetManager, widgetId: Int) {
+            try {
+                val folder = resolveFolder(ctx, widgetId)
+                if (folder == null) {
+                    mgr.updateAppWidget(widgetId, placeholderViews(ctx))
+                    return
+                }
+                WidgetPrefs.setFolderFor(ctx, widgetId, folder.id)
+
+                val density = ctx.resources.displayMetrics.density
+                val metrics = ctx.resources.displayMetrics
+                val opts = mgr.getAppWidgetOptions(widgetId)
+                val wDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 120).coerceAtLeast(60)
+                val hDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 120).coerceAtLeast(60)
+                val wPx = (wDp * density).toInt().coerceAtLeast(64).coerceAtMost(1600)
+                val hPx = (hDp * density).toInt().coerceAtLeast(64).coerceAtMost(2000)
+
+                val titleVisible = folder.titleVisible && folder.name.isNotEmpty()
+                val titleHeightPx = if (titleVisible) {
+                    (folder.titleSizeSp * metrics.scaledDensity * 1.45f).toInt().coerceAtLeast(12)
+                } else {
+                    0
+                }
+
+                val rv = RemoteViews(ctx.packageName, R.layout.widget_folder)
+                rv.setImageViewBitmap(R.id.yashik_bg, renderBackground(ctx, folder, wPx, hPx, density))
+
+                val pad = (folder.paddingDp * density).toInt()
+                val topPad = pad + if (titleVisible && folder.titlePosition != "bottom") titleHeightPx else 0
+                val bottomPad = pad + if (titleVisible && folder.titlePosition == "bottom") titleHeightPx else 0
+                rv.setViewPadding(R.id.yashik_content, pad, topPad, pad, bottomPad)
+
+                val serviceIntent = Intent(ctx, FolderWidgetService::class.java).apply {
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                    data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+                }
+                rv.setRemoteAdapter(widgetId, R.id.yashik_grid, serviceIntent)
+                rv.setEmptyView(R.id.yashik_grid, R.id.yashik_empty)
+                rv.setInt(R.id.yashik_grid, "setNumColumns", folder.columns)
+
+                rv.setOnClickPendingIntent(R.id.yashik_root, openEditorIntent(ctx, folder.id, widgetId))
+
+                mgr.updateAppWidget(widgetId, rv)
+                mgr.notifyAppWidgetViewDataChanged(widgetId, R.id.yashik_grid)
+            } catch (e: Throwable) {
+                Log.e(TAG, "updateWidget(" + widgetId + "): " + e.message)
+            }
+        }
+
+        private fun openEditorIntent(ctx: Context, folderId: String, widgetId: Int): PendingIntent {
+            val intent = Intent(ctx, MainActivity::class.java).apply {
+                action = ACTION_OPEN_FOLDER
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(EXTRA_FOLDER_ID, folderId)
+            }
+            return PendingIntent.getActivity(
+                ctx,
+                200000 + widgetId,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        private fun placeholderViews(ctx: Context): RemoteViews {
+            val rv = RemoteViews(ctx.packageName, R.layout.widget_placeholder)
+            rv.setOnClickPendingIntent(R.id.yashik_root, openEditorIntent(ctx, "", 0))
+            return rv
+        }
+
+        /// Фон виджета: форма + цвет + рамка + имя папки (с тенью/выравниванием).
+        /// Имя рисуется в bitmap, потому что TextView в RemoteViews не умеет
+        /// setShadowLayer/setGravity-альтернативы — так настройки работают точно.
+        private fun renderBackground(ctx: Context, f: WidgetFolder, w: Int, h: Int, density: Float): Bitmap {
+            val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bmp)
+
+            if (f.shapeKind != "none" && f.bgOpacity > 0f) {
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+                paint.style = Paint.Style.FILL
+                paint.color = YashikColors.withAlpha(f.bgColor, f.bgOpacity)
+                canvas.drawPath(backgroundPath(f.shapeKind, w, h, f.radiusDp * density), paint)
+            }
+            if (f.borderWidthDp > 0 && f.borderOpacity > 0f) {
+                val border = Paint(Paint.ANTI_ALIAS_FLAG)
+                border.style = Paint.Style.STROKE
+                border.strokeWidth = f.borderWidthDp * density
+                border.color = YashikColors.withAlpha(f.borderColor, f.borderOpacity)
+                canvas.drawPath(backgroundPath(f.shapeKind, w, h, f.radiusDp * density), border)
+            }
+            if (f.titleVisible && f.name.isNotEmpty()) {
+                val scaled = ctx.resources.displayMetrics.scaledDensity
+                val tp = Paint(Paint.ANTI_ALIAS_FLAG)
+                tp.textSize = f.titleSizeSp * scaled
+                tp.color = f.titleColor
+                tp.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                if (f.titleShadow) {
+                    tp.setShadowLayer(4f * density, 0f, 1f * density, Color.argb(170, 0, 0, 0))
+                }
+                val pad = f.paddingDp * density
+                val fm = tp.fontMetrics
+                tp.textAlign = when (f.titleAlign) {
+                    "center" -> Paint.Align.CENTER
+                    "right" -> Paint.Align.RIGHT
+                    else -> Paint.Align.LEFT
+                }
+                val x = when (f.titleAlign) {
+                    "center" -> w / 2f
+                    "right" -> (w - pad).coerceAtLeast(0f)
+                    else -> pad
+                }
+                val baseline = if (f.titlePosition == "bottom") {
+                    h - pad - fm.descent
+                } else {
+                    pad - fm.ascent
+                }
+                val avail = (w - 2f * pad).coerceAtLeast(10f)
+                canvas.drawText(ellipsize(f.name, tp, avail), x, baseline, tp)
+            }
+            return bmp
+        }
+
+        private fun ellipsize(text: String, paint: Paint, maxWidth: Float): String {
+            if (paint.measureText(text) <= maxWidth) return text
+            var s = text
+            while (s.length > 1 && paint.measureText(s + "…") > maxWidth) {
+                s = s.substring(0, s.length - 1)
+            }
+            return s + "…"
+        }
+
+        private fun backgroundPath(kind: String, w: Int, h: Int, radiusPx: Float): Path {
+            val path = Path()
+            val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
+            val minSide = minOf(w, h).toFloat()
+            when (kind) {
+                "circle" -> path.addOval(rect, Path.Direction.CW)
+                "pill" -> path.addRoundRect(rect, h / 2f, h / 2f, Path.Direction.CW)
+                "squircle" -> {
+                    val r = maxOf(radiusPx * 1.35f, minSide * 0.28f).coerceAtMost(minSide / 2f)
+                    path.addRoundRect(rect, r, r, Path.Direction.CW)
+                }
+                "rounded" -> {
+                    val r = radiusPx.coerceAtMost(minSide / 2f)
+                    path.addRoundRect(rect, r, r, Path.Direction.CW)
+                }
+                else -> path.addRect(rect, Path.Direction.CW)
+            }
+            return path
+        }
+    }
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        for (id in appWidgetIds) updateWidget(context, appWidgetManager, id)
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle?
+    ) {
+        updateWidget(context, appWidgetManager, appWidgetId)
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        for (id in appWidgetIds) WidgetPrefs.remove(context, id)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_REFRESH) {
+            updateAll(context)
+        }
+    }
+}

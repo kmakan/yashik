@@ -1,0 +1,27 @@
+{
+  "name": "yashik",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Ящик — папки на главном экране Android с тонировкой иконок (Tauri 2 + Rust + Vue)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/module-boundary-gate.mjs && node scripts/locale-parity-gate.mjs && vite build && node scripts/es-target-gate.mjs",
+    "preview": "vite preview",
+    "test:contract": "node --test tests/*.test.mjs && node scripts/module-boundary-gate.mjs && node scripts/locale-parity-gate.mjs && node scripts/es-target-gate.mjs --selftest",
+    "test:rust": "cargo test --workspace",
+    "test": "npm run test:contract && npm run test:rust && npm run build",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "vue": "^3.5"
+  },
+  "devDependencies": {
+    "@babel/parser": "^7.28.0",
+    "@tauri-apps/cli": "^2",
+    "@vitejs/plugin-vue": "^5",
+    "vite": "^6"
+  }
+}

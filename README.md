@@ -1,0 +1,142 @@
+# Ящик (Yashik)
+
+**Папки на главном экране Android с настоящей тонировкой иконок.**
+Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
+
+Репозитории: GitHub `github.com/kmakan/yashik` · GitVerse `gitverse.ru/maksim/yashik`.
+
+## Зачем
+
+[Folder Widget — Large Folders](https://play.google.com/store/apps/details?id=pub.hanks.appfolderwidget)
+умеет красить иконки **только** через слой `monochrome` адаптивной иконки
+(Android 13+). У игр, банков, терминалов и многих других приложений этого
+слоя нет — они остаются цветными (проверено на телефоне 29.12.2026).
+Ящик красит **любую** иконку и даёт три способа выбрать цвет:
+
+- **как в теме** — акцент Material You из системных палитр Android 12+
+  (`system_accent1_*`), следует обоям, как системный лаунчер;
+- **из палитры** — 18 готовых тонов;
+- **свой HEX** — с мгновенной проверкой (3/6 цифр, `#` не обязателен).
+
+Силуэт для тонировки: `adaptive` (monochrome, иначе передний план),
+`alpha` (по прозрачности — как fallback лаунчера Moto), `luma` (по яркости,
+с авто-инверсией для светлых иконок). Под иконкой — прозрачный фон,
+поверхность темы или свой цвет с прозрачностью.
+
+## Возможности v0.1.0
+
+**Папка-виджет**
+- сетка M×N: 1–8 колонок, 0–12 строк (0 — прокрутка по содержимому),
+  до 60 приложений, прокрутка внутри виджета;
+- размер иконок 28–96 dp, отступы между колонками/рядами, внутренний отступ;
+- сортировка: вручную / по имени (А→Я, Я→А);
+- форма фона: скруглённый прямоугольник, сквиркл, круг, капсула, без фона;
+  радиус, цвет, прозрачность, рамка (толщина/цвет/прозрачность);
+- имя папки: показать/скрыть, сверху/снизу, цвет, размер, тень,
+  выравнивание (рисуется в bitmap виджета — настройки работают точно);
+- подписи приложений: показать/скрыть, цвет, размер, тень;
+- иконки: цвет (тема/палитра/HEX/без изменений), силуэт, фон под иконкой,
+  форма (system/rounded/squircle/circle/original), масштаб 40–160%,
+  прозрачность.
+
+**Приложение**
+- несколько папок, дублирование, перестановка, удаление;
+- выбор приложений: поиск по названию/пакету, добавление всех, порядок;
+- живой предпросмотр папки (с настоящими иконками на Android);
+- вкладка «Виджет»: закрепление папки на главном экране
+  (`requestPinAppWidget`), список виджетов, обновление вручную;
+- экспорт/импорт всех настроек в JSON, сброс;
+- язык интерфейса ru/en, тема system/dark/light;
+- клик по имени папки в виджете открывает её редактор.
+
+**Архитектура** — модульная, см. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md):
+фичи в `src/features/*` не импортируют друг друга (гейт
+`scripts/module-boundary-gate.mjs`), ядро разделено на крейты
+`yashik-model` / `yashik-theme` / `yashik-store`, контракт с Android —
+один файл `folders.json` (ADR-001, ADR-002).
+
+Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+## Установка
+
+APK в каждом релизе (GitHub Releases / GitVerse Releases):
+`yashik-<версия>.apk` (arm64, release, подписан). Установка на телефон —
+открыть APK; или `adb install -r yashik-0.1.0.apk`.
+
+После установки:
+1. Открыть «Ящик» → «Папки» → «Новая папка» → выбрать приложения и оформить.
+2. Вкладка «Виджет» → выбрать папку → «Добавить виджет» → подтвердить на экране.
+   Если лаунчер не поддерживает закрепление: долгое нажатие на рабочем столе →
+   «Виджеты» → «Ящик».
+3. Размер/положение — за угол виджета; содержимое — в редакторе папки.
+
+Приложения-внутри выбираются из списка установленных (запрос
+`QUERY_ALL_PACKAGES` не нужен — используется `<queries>` по intent MAIN/LAUNCHER).
+
+## Сборка
+
+Нужны JDK 17, Android SDK (platform 35+, build-tools 35+), NDK 27, Node 20+,
+Rust stable.
+
+```bash
+npm install
+npm run build            # гейты + vite build + ES2018-гейт
+cargo test --workspace   # 40 тестов ядра (model/theme/store)
+
+# однократно: keystore для подписи (в git не попадает)
+mkdir -p ~/.local/share/yashik
+KEYPASS=$(openssl rand -hex 24)
+keytool -genkeypair -keystore ~/.local/share/yashik/yashik-release.keystore \
+  -alias yashik -keyalg RSA -keysize 4096 -validity 10950 \
+  -storepass "$KEYPASS" -keypass "$KEYPASS" \
+  -dname "CN=Yashik, OU=Vault, O=Vault, L=Moscow, C=RU"
+printf '%s' "$KEYPASS" > ~/.local/share/yashik/keystore-pass.txt
+chmod 600 ~/.local/share/yashik/*
+
+npx tauri android init   # генерирует src-tauri/gen/android (в git не хранится)
+bash scripts/build-apk.sh  # sync android/ → build → гейт ассетов → ~/Downloads/yashik-<ver>.apk
+```
+
+`scripts/android-sync.sh` идемпотентно копирует нативную часть из `android/` в
+`gen/android` и патчит манифест (receiver, service, `<queries>`) и
+`build.gradle.kts` (подпись из env `YASHIK_KEYSTORE` / `YASHIK_KEYSTORE_PASS`).
+После обновления Tauri или повторного `android init` достаточно снова его запустить.
+
+## Тесты и гейты
+
+```bash
+npm run test:contract   # node:test + границы модулей + паритет словарей + ES2018
+npm run test:rust       # cargo test --workspace
+npm test                # всё вместе + сборка фронта
+```
+
+## Структура
+
+```
+crates/yashik-model   модель каталога, лимиты, нормализация
+crates/yashik-theme   HEX, контраст, палитра, resolve_tint
+crates/yashik-store   folders.json: атомарная запись, CRUD, импорт/экспорт
+src-tauri/            Tauri 2: команды, состояние, конфиг, иконки
+src/app/registry.js   единственное место, знающее все фичи
+src/features/         folders, tint, widgets, backup, settings (независимы)
+src/core/             api (invoke), native (JS-мост), store (состояние), hex
+src/ui/               примитивы и WidgetPreview/TintPicker
+android/              Kotlin-виджет, тонировка, JS-мост, layout/xml
+scripts/              гейты, sync android, сборка APK
+docs/                 RESEARCH, ARCHITECTURE, ADR-001, ADR-002
+```
+
+## Ограничения v0.1.0 и планы
+
+- Нет уведомлений-точек (нужен `NotificationListenerService`), шорткатов
+  (контакты, закладки, URL, shell), вложенных папок и готовых скинов-пресетов.
+- Виджет — один на папку; привязка хранится в SharedPreferences, при
+  добавлении из меню виджетов берётся «активная» папка.
+- Неподдерживаемый лаунчер: закрепление из приложения недоступно, только вручную.
+
+Планы v0.2: шорткаты и вложенные папки, уведомления, пресеты/скины,
+вкладка «О виджетах» с отдельным редактором привязок.
+
+## Лицензия
+
+MIT.

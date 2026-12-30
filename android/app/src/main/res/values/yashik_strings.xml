@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yashik_widget_label">Ящик — папка</string>
+    <string name="yashik_widget_desc">Папка с приложениями на главном экране</string>
+    <string name="yashik_widget_empty">Нет приложений</string>
+    <string name="yashik_widget_no_folder">Добавьте папку в приложении «Ящик»</string>
+</resources>

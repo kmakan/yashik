@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="tiles">
+      <rect x="0" y="0" width="1024" height="1024" fill="#000"/>
+      <path fill="#fff" d="M 236 352 Q 236 296 292 296 H 404 Q 444 296 458 334 L 470 366 H 732 Q 788 366 788 422 V 748 Q 788 804 732 804 H 292 Q 236 804 236 748 Z"/>
+      <g fill="#000">
+        <rect x="322" y="462" width="168" height="140" rx="34"/>
+        <rect x="534" y="462" width="168" height="140" rx="34"/>
+        <rect x="322" y="640" width="168" height="140" rx="34"/>
+        <rect x="534" y="640" width="168" height="140" rx="34"/>
+      </g>
+    </mask>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" fill="#A6C8FF" mask="url(#tiles)"/>
+</svg>
