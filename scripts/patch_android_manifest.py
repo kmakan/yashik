@@ -54,6 +54,13 @@ def main():
             sys.exit("в манифесте нет </application>: " + path)
         text = text.replace("</application>", RECEIVER + "    </application>", 1)
         changed = True
+    if "android.permission.INTERNET" in text:
+        # Приложение работает только локально: данные и виджет не ходят в сеть.
+        # Разрешение INTERNET приходит из шаблона Tauri — убираем, чтобы магазины
+        # и пользователи видели: доступа в интернет нет.
+        lines = text.splitlines(keepends=True)
+        text = "".join(l for l in lines if "android.permission.INTERNET" not in l)
+        changed = True
     if "<queries>" not in text:
         if "</manifest>" not in text:
             sys.exit("в манифесте нет </manifest>: " + path)
