@@ -90,7 +90,9 @@ object IconTinting {
     private fun renderPlain(d: Drawable, spec: Spec, sizePx: Int): Bitmap {
         val out = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
-        val scale = spec.scale.coerceIn(40, 160) / 100f
+        // Оригинал не увеличиваем: при scale > 100 значок обрезается по краям
+        // (плотные bitmap-иконки превращаются в цветной квадрат).
+        val scale = spec.scale.coerceIn(40, 100) / 100f
         val drawSize = (sizePx * scale).toInt().coerceAtLeast(8)
         val off = ((sizePx - drawSize) / 2).toFloat()
         d.setBounds(0, 0, drawSize, drawSize)
@@ -118,7 +120,11 @@ object IconTinting {
             canvas.drawPath(bgShapePath(spec.shape, sizePx), p)
         }
 
-        val scale = spec.scale.coerceIn(40, 160) / 100f
+        // Увеличивать сверх 100% имеет смысл только для adaptive-иконок (у них
+        // внутри safe zone есть запас полей). Плотная bitmap-иконка при 160%
+        // обрезается по краям — как было с AmneziaWG (белый квадрат от буквы).
+        val maxScale = if (d is AdaptiveIconDrawable) 1.6f else 1.0f
+        val scale = (spec.scale.coerceIn(40, 160) / 100f).coerceAtMost(maxScale)
         val glyphSize = (if (hasBg) sizePx * 0.80f * scale else sizePx * scale).toInt().coerceAtLeast(8)
         var mask = buildMask(d, spec.silhouette, glyphSize)
         // Если слой дал сплошной квадрат (полноформатный foreground / фон без
@@ -230,8 +236,13 @@ object IconTinting {
         val lr = 0.299f
         val lg = 0.587f
         val lb = 0.114f
-        val k = if (invert) -1f else 1f
-        val off = if (invert) 255f else 0f
+        // Контраст: яркость ниже 0.15 — фон (прозрачно), выше 0.70 — силуэт.
+        // Без этого тёмный фон (#202020, luma ~0.12) давал alpha ~32 и маска
+        // считалась «сплошным квадратом» (AmneziaWG превращался в белый квадрат).
+        val lo = 0.15f
+        val hi = 0.70f
+        val k = (if (invert) -1f else 1f) / (hi - lo)
+        val off = (if (invert) hi else -lo) / (hi - lo) * 255f
         val m = floatArrayOf(
             0f, 0f, 0f, 0f, 255f,
             0f, 0f, 0f, 0f, 255f,

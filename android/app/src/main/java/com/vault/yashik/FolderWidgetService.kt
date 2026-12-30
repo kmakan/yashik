@@ -74,9 +74,6 @@ class FolderViewsFactory(private val ctx: Context, private val widgetId: Int) : 
             rv.setTextColor(R.id.yashik_item_label, f.labelColor)
             rv.setTextViewTextSize(R.id.yashik_item_label, TypedValue.COMPLEX_UNIT_SP, f.labelSizeSp)
         }
-        val hpad = (f.gapXDp * density / 2f).toInt()
-        val vpad = (f.gapYDp * density / 2f).toInt()
-        rv.setViewPadding(R.id.yashik_item_root, hpad, vpad, hpad, vpad)
         val fillIn = Intent().apply {
             putExtra(WidgetClickReceiver.EXTRA_PKG, app.pkg)
             putExtra(WidgetClickReceiver.EXTRA_ACTIVITY, app.activity)

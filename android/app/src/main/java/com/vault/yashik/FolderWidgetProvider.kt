@@ -95,7 +95,19 @@ class FolderWidgetProvider : AppWidgetProvider() {
                     R.id.yashik_grid,
                     PendingIntent.getBroadcast(ctx, 0, templateIntent, templateFlags)
                 )
-                rv.setInt(R.id.yashik_grid, "setNumColumns", gridColumns(folder, wDp))
+                val iconPx = (folder.iconSizeDp * density).toInt().coerceAtLeast(1)
+                val gapXPx = (folder.gapXDp * density).toInt().coerceAtLeast(0)
+                val gapYPx = (folder.gapYDp * density).toInt().coerceAtLeast(0)
+                if (folder.autoGrid) {
+                    // GridView.AUTO_FIT: число колонок считается по реальной ширине
+                    // GridView в момент layout (растянули/сжали виджет — само подстроится).
+                    rv.setInt(R.id.yashik_grid, "setNumColumns", -1)
+                    rv.setInt(R.id.yashik_grid, "setColumnWidth", iconPx)
+                } else {
+                    rv.setInt(R.id.yashik_grid, "setNumColumns", folder.columns)
+                }
+                rv.setInt(R.id.yashik_grid, "setHorizontalSpacing", gapXPx)
+                rv.setInt(R.id.yashik_grid, "setVerticalSpacing", gapYPx)
                 if (folder.rows > 0) {
                     rv.setInt(R.id.yashik_grid, "setNumRows", folder.rows)
                 }
@@ -107,15 +119,6 @@ class FolderWidgetProvider : AppWidgetProvider() {
             } catch (e: Throwable) {
                 Log.e(TAG, "updateWidget(" + widgetId + "): " + e.message)
             }
-        }
-
-        /// Колонки сетки: вручную или по ширине виджета (растянули — больше
-        /// колонок, сжали — меньше, вплоть до одной).
-        private fun gridColumns(folder: WidgetFolder, wDp: Int): Int {
-            if (!folder.autoGrid) return folder.columns
-            val avail = (wDp - 2 * folder.paddingDp).coerceAtLeast(24)
-            val cell = (folder.iconSizeDp + folder.gapXDp).coerceAtLeast(8)
-            return (avail / cell).coerceIn(1, 12)
         }
 
         private fun openEditorIntent(ctx: Context, folderId: String, widgetId: Int): PendingIntent {
