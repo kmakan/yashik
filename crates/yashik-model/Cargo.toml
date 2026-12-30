@@ -1,6 +1,6 @@
 [package]
 name = "yashik-model"
-version = "0.2.7"
+version = "0.2.8"
 edition = "2021"
 license = "MIT"
 description = "Yashik: модель конфигурации папок (сериализация, значения по умолчанию, нормализация)"

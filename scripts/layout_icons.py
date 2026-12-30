@@ -7,6 +7,7 @@
 - Android adaptive foreground: 108dp canvas, рисунок в safe zone 66% по центру;
 - магазин: 512x512 непрозрачный (фон + знак).
 """
+import math
 import os
 import shutil
 import subprocess
@@ -35,13 +36,24 @@ def round_mask(img):
     return out
 
 
-def fg_safe(fg, canvas):
-    """Вырезать рисунок по альфе и вписать в центральные 66% холста."""
+def fg_safe(fg, canvas, mode='square', frac=0.66):
+    # Для circle-режима frac — доля ХОЛСТА, равная диагонали bbox: safe zone
+    # адаптивной иконки Android — круг диаметром 66dp из 108dp = 0.611 холста;
+    # берём 0.60 с запасом, чтобы не срезало ни один лаунчер.
+    """Вырезать рисунок по альфе и вписать в холст.
+
+    mode='square' — рисунок вписан в квадрат frac×холст (стор-иконки, магазин);
+    mode='circle' — рисунок целиком внутри круга диаметром frac×холст
+    (safe zone адаптивной иконки Android: 66dp из 108dp; маска лаунчера
+    срезает всё, что выходит за круг, поэтому диагональ bbox = frac×холст).
+    """
     box = fg.getbbox()
     glyph = fg.crop(box)
-    target = int(round(canvas * 0.66))
     gw, gh = glyph.size
-    k = target / max(gw, gh)
+    if mode == 'circle':
+        k = canvas * frac / math.hypot(gw, gh)
+    else:
+        k = canvas * frac / max(gw, gh)
     nw, nh = max(1, int(round(gw * k))), max(1, int(round(gh * k)))
     glyph = glyph.resize((nw, nh), Image.LANCZOS)
     out = Image.new('RGBA', (canvas, canvas), (0, 0, 0, 0))
@@ -72,7 +84,7 @@ def main():
         save(full, os.path.join(d, 'ic_launcher.png'), size)
         save(round_mask(full), os.path.join(d, 'ic_launcher_round.png'), size)
         canvas = int(round(108 * size / 48))  # 108dp в этой плотности
-        save(fg_safe(fg, canvas), os.path.join(d, 'ic_launcher_foreground.png'))
+        save(fg_safe(fg, canvas, mode='circle', frac=0.60), os.path.join(d, 'ic_launcher_foreground.png'))
 
     # Магазин: 512x512, полностью непрозрачный (фон + знак 70%)
     sq = Image.new('RGBA', (512, 512), BG)
