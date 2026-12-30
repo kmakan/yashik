@@ -40,7 +40,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 квадрата. Под иконкой — прозрачный фон, поверхность темы или свой цвет
 с прозрачностью.
 
-## Возможности v0.2.4
+## Возможности v0.2.5
 
 **Скины оформления**
 - готовые пресеты папки одним нажатием: Material You, Стекло, Минимал, Неон,
@@ -89,6 +89,14 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что исправлено в v0.2.5
+
+- **Светлая тема: иконки статус-бара и навигации больше не сливаются с фоном.**
+  WebView сообщает нативу выбранную тему (`YashikNative.setLightSystemBars`),
+  MainActivity переключает `isAppearanceLightStatusBars`/`NavigationBars` через
+  `WindowInsetsControllerCompat`; при теме «Как в системе» слушается
+  `prefers-color-scheme`.
 
 ### Что исправлено в v0.2.4
 

@@ -42,6 +42,14 @@ export function createNative() {
       }
       return asJson(b.themeColors(), { accent: '#A6C8FF', surface: '#273141', isNight: true, available: false });
     },
+    setLightSystemBars(light) {
+      if (!b || !b.setLightSystemBars) return;
+      try {
+        b.setLightSystemBars(!!light);
+      } catch (e) {
+        // не критично
+      }
+    },
     windowInsets() {
       if (!b || !b.windowInsets) return { top: 0, bottom: 0, left: 0, right: 0 };
       return asJson(b.windowInsets(), { top: 0, bottom: 0, left: 0, right: 0 });

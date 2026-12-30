@@ -29,8 +29,18 @@ const uiTheme = computed(function () {
   return 'system';
 });
 
+function applySystemBars() {
+  try {
+    const light = document.documentElement.getAttribute('data-theme') === 'light';
+    ctx.native.setLightSystemBars(light);
+  } catch (e) {
+    // на десктопе моста нет
+  }
+}
+
 watch(uiTheme, function (mode) {
   applyTheme(mode);
+  applySystemBars();
 });
 
 // Отступы системных панелей: Android WebView не поддерживает
@@ -48,9 +58,19 @@ function applyInsets() {
 
 onMounted(function () {
   applyTheme(uiTheme.value);
+  applySystemBars();
   applyInsets();
   window.addEventListener('resize', applyInsets);
   setTimeout(applyInsets, 400);
+  try {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    mq.addEventListener('change', function () {
+      applyTheme(uiTheme.value);
+      applySystemBars();
+    });
+  } catch (e) {
+    // старый WebView без addEventListener у matchMedia
+  }
 });
 </script>
 

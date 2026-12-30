@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Base64
 import android.webkit.JavascriptInterface
+import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -25,6 +26,20 @@ class NativeBridge(private val activity: Activity) {
     private val main = Handler(Looper.getMainLooper())
 
     private data class Item(val pkg: String, val activity: String, val label: String)
+
+    @JavascriptInterface
+    fun setLightSystemBars(light: Boolean) {
+        main.post {
+            try {
+                val w = activity.window ?: return@post
+                val c = WindowInsetsControllerCompat(w, w.decorView)
+                c.isAppearanceLightStatusBars = light
+                c.isAppearanceLightNavigationBars = light
+            } catch (e: Throwable) {
+                // не критично: панели просто останутся системного цвета
+            }
+        }
+    }
 
     @JavascriptInterface
     fun windowInsets(): String {
