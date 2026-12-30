@@ -108,9 +108,6 @@ class FolderWidgetProvider : AppWidgetProvider() {
                 }
                 rv.setInt(R.id.yashik_grid, "setHorizontalSpacing", gapXPx)
                 rv.setInt(R.id.yashik_grid, "setVerticalSpacing", gapYPx)
-                if (folder.rows > 0) {
-                    rv.setInt(R.id.yashik_grid, "setNumRows", folder.rows)
-                }
 
                 rv.setOnClickPendingIntent(R.id.yashik_root, openEditorIntent(ctx, folder.id, widgetId))
 
