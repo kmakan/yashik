@@ -5,8 +5,8 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Репозитории: GitHub `https://github.com/kmakan/yashik` · GitVerse `https://gitverse.ru/maksim/yashik`.
 
-Скачать APK: `https://github.com/kmakan/yashik/releases/download/v0.1.0/yashik-0.1.0.apk`
-(зеркало: `https://gitverse.ru/maksim/yashik/releases/download/v0.1.0/yashik-0.1.0.apk`).
+Скачать APK: `https://github.com/kmakan/yashik/releases/download/v0.1.0/yashik-0.2.1.apk`
+(зеркало: `https://gitverse.ru/maksim/yashik/releases/download/v0.1.0/yashik-0.2.1.apk`).
 
 ## Скриншоты
 
@@ -91,7 +91,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 APK в каждом релизе (GitHub Releases / GitVerse Releases):
 `yashik-<версия>.apk` (arm64, release, подписан). Установка на телефон —
-открыть APK; или `adb install -r yashik-0.2.0.apk`.
+открыть APK; или `adb install -r yashik-0.2.1.apk`.
 
 После установки:
 1. Открыть «Ящик» → «Папки» → «Новая папка» → выбрать приложения и оформить.
