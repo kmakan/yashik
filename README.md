@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.8.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.11.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
