@@ -97,11 +97,14 @@ object IconTinting {
         val off = ((sizePx - drawSize) / 2).toFloat()
         d.setBounds(0, 0, drawSize, drawSize)
         canvas.save()
+        // Обрезка по форме — через clipPath: PorterDuff DST_IN на телефоне
+        // маску применял не всегда (замер на 0.2.13: «Круг» давал cov 0.84–1.0
+        // вместо 0.785, форма на экране не менялась).
+        if (spec.shape != "original") canvas.clipPath(iconShapePath(spec.shape, sizePx, sizePx))
         canvas.translate(off, off)
         d.draw(canvas)
         canvas.restore()
-        val masked = applyShapeMask(out, spec.shape)
-        return applyOpacity(masked, spec.opacity)
+        return applyOpacity(out, spec.opacity)
     }
 
     private fun renderTinted(d: Drawable, spec: Spec, tint: Int, sizePx: Int, surface: Int, pkg: String): Bitmap {
@@ -117,7 +120,7 @@ object IconTinting {
         if (hasBg) {
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             p.color = bg
-            canvas.drawPath(bgShapePath(spec.shape, sizePx), p)
+            canvas.drawPath(iconShapePath(spec.shape, sizePx, sizePx), p)
         }
 
         // Увеличивать сверх 100% имеет смысл только для adaptive-иконок (у них
@@ -127,29 +130,43 @@ object IconTinting {
         val scale = (spec.scale.coerceIn(40, 160) / 100f).coerceAtMost(maxScale)
         val glyphSize = (if (hasBg) sizePx * 0.80f * scale else sizePx * scale).toInt().coerceAtLeast(8)
         var mask = buildMask(d, spec.silhouette, glyphSize)
-        // Если слой дал сплошной квадрат (полноформатный foreground / фон без
-        // прозрачности) — пробуем яркость всего значка, иначе показываем оригинал.
-        val maskCoverage = coverage(mask)
-        if (maskCoverage > 0.80f) {
-            if (spec.silhouette == "luma") {
-                mask.recycle()
-                return renderPlain(d, spec, sizePx)
+        // Силуэт вышел сплошным (частый случай для «По яркости» на плотных
+        // иконках: яркость даёт маску на весь кадр, и раньше здесь возвращался
+        // renderPlain — иконка показывалась в ОРИГИНАЛЬНЫХ цветах, хотя в
+        // настройках выбран «Свой цвет» / «Как в теме»). Теперь пробуем другие
+        // способы построения силуэта, а если все сплошные — тонируем как есть:
+        // цвет из настроек важнее формы силуэта.
+        if (coverage(mask) > 0.80f) {
+            val chain = when (spec.silhouette) {
+                "luma" -> listOf("adaptive", "alpha")
+                "adaptive" -> listOf("luma", "alpha")
+                else -> listOf("adaptive", "luma")
             }
-            val alt = buildMask(d, "luma", glyphSize)
-            if (coverage(alt) < 0.85f) {
-                mask.recycle()
-                mask = alt
-            } else {
-                mask.recycle()
+            for (altName in chain) {
+                val alt = buildMask(d, altName, glyphSize)
+                if (coverage(alt) < 0.85f) {
+                    mask.recycle()
+                    mask = alt
+                    break
+                }
                 alt.recycle()
-                return renderPlain(d, spec, sizePx)
             }
         }
         val tinted = tintMask(mask, tint)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.alpha = (255 * spec.opacity.coerceIn(0f, 1f)).toInt()
         val left = ((sizePx - glyphSize) / 2).toFloat()
-        canvas.drawBitmap(tinted, left, left, p)
+        // Силуэт тоже режем по форме иконки: раньше «Форма иконок» меняла только
+        // плитку под ним, а сам знак оставался прежним (и при масштабе >100 %
+        // вылезал за скруглённые углы плитки).
+        if (spec.shape != "original") {
+            canvas.save()
+            canvas.clipPath(iconShapePath(spec.shape, sizePx, sizePx))
+            canvas.drawBitmap(tinted, left, left, p)
+            canvas.restore()
+        } else {
+            canvas.drawBitmap(tinted, left, left, p)
+        }
         mask.recycle()
         tinted.recycle()
         return out
@@ -269,43 +286,41 @@ object IconTinting {
         return out
     }
 
-    /// Обрезка иконки по форме: system/rounded (22%), squircle (32%), circle, original (без маски).
-    private fun applyShapeMask(bitmap: Bitmap, shape: String): Bitmap {
-        if (shape == "original") return bitmap
-        val w = bitmap.width
-        val h = bitmap.height
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
-        c.drawBitmap(bitmap, 0f, 0f, null)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        p.color = Color.WHITE
-        // DST_IN: оставляем пиксели иконки только внутри формы (SRC_IN заменил бы
-        // их цвет на белый — «Без изменений» рисовал сплошные белые значки).
-        p.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
-        c.drawPath(iconShapePath(shape, w, h), p)
-        return out
-    }
-
+    /// Форма иконки (и плитки под силуэтом): system/rounded — скруглённый квадрат
+    /// 22 %, squircle — суперэллипс (n = 4.5, «яблочная» форма: углы скруглены
+    /// заметно сильнее и без прямой линии у боков), circle — овал.
     private fun iconShapePath(shape: String, w: Int, h: Int): Path {
-        val path = Path()
         val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
         val minSide = minOf(w, h).toFloat()
+        val path = Path()
         when (shape) {
             "circle" -> path.addOval(rect, Path.Direction.CW)
-            "squircle" -> path.addRoundRect(rect, minSide * 0.32f, minSide * 0.32f, Path.Direction.CW)
+            "squircle" -> return squirclePath(rect)
             else -> path.addRoundRect(rect, minSide * 0.22f, minSide * 0.22f, Path.Direction.CW)
         }
         return path
     }
 
-    private fun bgShapePath(shape: String, size: Int): Path {
+    /// Суперэллипс |x/a|^n + |y/b|^n = 1. RoundRect(32 %) на глаз почти не
+    /// отличался от roundRect(22 %) — владелец видел «форма не поменялась».
+    private fun squirclePath(rect: RectF, n: Float = 4.5f): Path {
         val path = Path()
-        val rect = RectF(0f, 0f, size.toFloat(), size.toFloat())
-        when (shape) {
-            "circle" -> path.addOval(rect, Path.Direction.CW)
-            "squircle" -> path.addRoundRect(rect, size * 0.32f, size * 0.32f, Path.Direction.CW)
-            else -> path.addRoundRect(rect, size * 0.22f, size * 0.22f, Path.Direction.CW)
+        val cx = rect.centerX()
+        val cy = rect.centerY()
+        val a = rect.width() / 2f
+        val b = rect.height() / 2f
+        val steps = 128
+        for (i in 0 until steps) {
+            val t = 2.0 * Math.PI * i / steps
+            val ct = Math.cos(t)
+            val st = Math.sin(t)
+            val sx = if (ct >= 0) 1.0 else -1.0
+            val sy = if (st >= 0) 1.0 else -1.0
+            val x = cx + (a * sx * Math.pow(Math.abs(ct), 2.0 / n)).toFloat()
+            val y = cy + (b * sy * Math.pow(Math.abs(st), 2.0 / n)).toFloat()
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
+        path.close()
         return path
     }
 }
