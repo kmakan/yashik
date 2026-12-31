@@ -1,7 +1,7 @@
 <script setup>
 // Каркас: шапка, текущая фича, нижние вкладки, тосты. Ни одного правила про
 // папки/цвета — только навигация и тема (ADR-001).
-import { computed, inject, onMounted, watch } from 'vue';
+import { computed, inject, nextTick, onMounted, ref, watch } from 'vue';
 import IconGlyph from './ui/IconGlyph.vue';
 import ConfirmDialog from './ui/ConfirmDialog.vue';
 import { applyTheme } from './themes/index.js';
@@ -55,14 +55,41 @@ function applyInsets() {
   } catch (e) {
     // не критично: на десктопе моста нет
   }
+  applyTabbar();
 }
+
+// Высота таб-бара → CSS-переменная --tabs-h: нижний отступ контента считается
+// от реальной высоты (шрифт, инсеты, ландшафт), чтобы кнопки «Применить» /
+// «Сохранить» внизу страницы не уходили под вкладки. В редакторе папки вкладок
+// нет — переменная 0.
+const tabsEl = ref(null);
+function applyTabbar() {
+  try {
+    const el = tabsEl.value;
+    const h = el ? el.offsetHeight : 0;
+    document.documentElement.style.setProperty('--tabs-h', Math.max(0, Math.round(h)) + 'px');
+  } catch (e) {
+    // не критично
+  }
+}
+
+watch(
+  function () {
+    return state.openFolderId;
+  },
+  function () {
+    nextTick(applyTabbar);
+  }
+);
 
 onMounted(function () {
   applyTheme(uiTheme.value);
   applySystemBars();
   applyInsets();
   window.addEventListener('resize', applyInsets);
+  window.addEventListener('orientationchange', applyInsets);
   setTimeout(applyInsets, 400);
+  nextTick(applyTabbar);
   try {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     mq.addEventListener('change', function () {
@@ -100,7 +127,7 @@ onMounted(function () {
 
     <!-- В редакторе папки вкладки скрыты: кнопки «Сохранить папку»/«Удалить» не
          должны оказываться под таб-баром (тап уходил в переключение вкладки). -->
-    <nav v-if="!state.openFolderId" class="app-tabs">
+    <nav v-if="!state.openFolderId" ref="tabsEl" class="app-tabs">
       <button
         v-for="feature in features"
         :key="feature.id"

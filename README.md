@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.11.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.12.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
@@ -92,6 +92,16 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что изменено в v0.2.12
+
+- **Нижний отступ контента считается от реальной высоты таб-бара.** `App.vue`
+  измеряет `.app-tabs` (`offsetHeight`) и пишет CSS-переменную `--tabs-h`;
+  `.app-main { padding-bottom: calc(var(--tabs-h) + 36px + var(--inset-bottom)) }`.
+  Раньше отступ был жёстко 120px: в ландшафте/при других инсетах кнопки
+  «Применить» и «Сохранить» внизу страницы могли оказаться под вкладками, и тап
+  переключал вкладку вместо нажатия. В редакторе папки вкладок нет — `--tabs-h=0`.
+  Пересчёт на `resize`/`orientationchange` и при открытии/закрытии редактора.
 
 ### Что изменено в v0.2.11
 
