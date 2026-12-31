@@ -219,7 +219,7 @@ impl Default for Layout {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Shape {
-    /// `rounded` | `squircle` | `circle` | `pill` | `none`
+    /// `rounded` | `squircle` | `circle` | `pill` | `pin` | `none`
     pub kind: String,
     pub radius: u32,
     pub bg_color: String,
@@ -398,7 +398,7 @@ impl Shape {
     pub fn normalize(&mut self) {
         self.kind = pick(
             &self.kind,
-            &["rounded", "squircle", "circle", "pill", "none"],
+            &["rounded", "squircle", "circle", "pill", "pin", "none"],
             "rounded",
         );
         self.radius = clamp(self.radius, 0, limits::RADIUS_MAX);

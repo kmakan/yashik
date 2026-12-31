@@ -98,6 +98,15 @@ async function save() {
     next.defaultTint = JSON.parse(JSON.stringify(draft.defaultTint));
     next.defaultTintBg = JSON.parse(JSON.stringify(draft.defaultTintBg));
     await ctx.saveSettings(next);
+    // Применить ко всем существующим папкам: кнопка «Применить» должна менять
+    // иконки в виджетах сразу, а не только у папок, созданных позже.
+    const folders = state.catalog && state.catalog.folders ? state.catalog.folders.slice() : [];
+    for (const folder of folders) {
+      const copy = JSON.parse(JSON.stringify(folder));
+      copy.icons.tint = JSON.parse(JSON.stringify(draft.defaultTint));
+      copy.icons.tintBg = JSON.parse(JSON.stringify(draft.defaultTintBg));
+      await ctx.saveFolder(copy);
+    }
     dirty.value = false;
     ctx.notify(t('tint.saved'), 'ok');
   } catch (e) {

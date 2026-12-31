@@ -75,7 +75,8 @@ textarea {
 
 .app-main {
   flex: 1;
-  padding: 4px 14px 96px;
+  padding: 4px 14px 120px;
+  padding-bottom: calc(120px + var(--inset-bottom, 0px));
   max-width: 720px;
   width: 100%;
   margin: 0 auto;
@@ -299,33 +300,115 @@ textarea {
   cursor: not-allowed;
 }
 
-/* Переключатели-сегменты */
-.segmented {
+/* Выбор одного варианта: каждая опция — своя строка с превью (см. SegmentedField.vue) */
+.opt-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 3px;
-  background: var(--bg-input);
+  flex-direction: column;
+  gap: 6px;
+}
+
+.opt-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-}
-
-.segmented button {
-  flex: 1;
-  min-width: 60px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-dim);
-  padding: 7px 8px;
+  background: var(--bg-input);
+  color: var(--text);
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.25;
   cursor: pointer;
-  font-size: 12px;
 }
 
-.segmented button.active {
-  background: var(--accent);
-  color: var(--accent-contrast);
+.opt-row.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.opt-row.active .opt-label {
   font-weight: 650;
+}
+
+.opt-swatch {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--bg-hover);
+}
+
+.opt-shape {
+  display: block;
+  width: 22px;
+  height: 22px;
+  background: var(--text-dim);
+}
+
+.opt-row.active .opt-shape {
+  background: var(--accent);
+}
+
+.opt-shape--rounded { border-radius: 6px; }
+.opt-shape--squircle { border-radius: 9px; }
+.opt-shape--circle { border-radius: 50%; }
+.opt-shape--pill { width: 26px; height: 15px; border-radius: 999px; }
+.opt-shape--system { border-radius: 8px; }
+.opt-shape--pin { border-radius: 50% 50% 50% 0; transform: rotate(45deg) scale(0.82); }
+
+.opt-shape--none {
+  background: transparent;
+  border: 1.5px dashed var(--text-dim);
+  border-radius: 4px;
+}
+
+.opt-row.active .opt-shape--none {
+  border-color: var(--accent);
+}
+
+.opt-shape--original {
+  background: transparent;
+  border-radius: 0;
+  border: 1.5px dashed var(--text-dim);
+}
+
+.opt-row.active .opt-shape--original {
+  border-color: var(--accent);
+}
+
+.opt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.opt-label {
+  overflow-wrap: anywhere;
+}
+
+.opt-hint {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.opt-dot {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+}
+
+.opt-row.active .opt-dot {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 4px var(--accent);
 }
 
 /* Слайдер */

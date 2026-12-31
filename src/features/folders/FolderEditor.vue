@@ -88,11 +88,12 @@ function updateResolved() {
 
 const shapeKindOptions = computed(function () {
   return [
-    { value: 'rounded', label: t('editor.shape.rounded') },
-    { value: 'squircle', label: t('editor.shape.squircle') },
-    { value: 'circle', label: t('editor.shape.circle') },
-    { value: 'pill', label: t('editor.shape.pill') },
-    { value: 'none', label: t('editor.shape.none') },
+    { value: 'rounded', label: t('editor.shape.rounded'), shape: 'rounded' },
+    { value: 'squircle', label: t('editor.shape.squircle'), shape: 'squircle' },
+    { value: 'circle', label: t('editor.shape.circle'), shape: 'circle' },
+    { value: 'pill', label: t('editor.shape.pill'), shape: 'pill' },
+    { value: 'pin', label: t('editor.shape.pin'), shape: 'pin' },
+    { value: 'none', label: t('editor.shape.none'), shape: 'none' },
   ];
 });
 
@@ -121,11 +122,11 @@ const alignOptions = computed(function () {
 
 const iconShapeOptions = computed(function () {
   return [
-    { value: 'system', label: t('tint.shape.system') },
-    { value: 'rounded', label: t('tint.shape.rounded') },
-    { value: 'squircle', label: t('tint.shape.squircle') },
-    { value: 'circle', label: t('tint.shape.circle') },
-    { value: 'original', label: t('tint.shape.original') },
+    { value: 'system', label: t('tint.shape.system'), shape: 'system' },
+    { value: 'rounded', label: t('tint.shape.rounded'), shape: 'rounded' },
+    { value: 'squircle', label: t('tint.shape.squircle'), shape: 'squircle' },
+    { value: 'circle', label: t('tint.shape.circle'), shape: 'circle' },
+    { value: 'original', label: t('tint.shape.original'), shape: 'original' },
   ];
 });
 

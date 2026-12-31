@@ -1,15 +1,15 @@
 package com.vault.yashik
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.util.TypedValue
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 
-// Сетка приложений виджета: GridView-коллекция (прокрутка, клики по иконкам).
+// Сетка приложений виджета через RemoteViewsService: путь для Android < 12
+// (нет RemoteCollectionItems) и для больших папок, не влезающих в статический
+// список. На API 31+ и папках до FolderGrid.STATIC_MAX виджет отдаётся
+// статической коллекцией из FolderWidgetProvider (без сервиса).
 class FolderWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
         val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
@@ -36,15 +36,7 @@ class FolderViewsFactory(private val ctx: Context, private val widgetId: Int) : 
         folder = f
         accent = YashikColors.themeAccent(ctx)
         surface = YashikColors.themeSurface(ctx)
-        apps = if (f != null) sortApps(f.apps, f.sort) else emptyList()
-    }
-
-    private fun sortApps(list: List<WidgetApp>, sort: String): List<WidgetApp> {
-        return when (sort) {
-            "name" -> list.sortedBy { it.label.ifEmpty { it.pkg }.lowercase() }
-            "nameDesc" -> list.sortedByDescending { it.label.ifEmpty { it.pkg }.lowercase() }
-            else -> list
-        }
+        apps = if (f != null) FolderGrid.sortApps(f.apps, f.sort) else emptyList()
     }
 
     override fun getCount(): Int = apps.size
@@ -54,32 +46,7 @@ class FolderViewsFactory(private val ctx: Context, private val widgetId: Int) : 
         if (f == null || position < 0 || position >= apps.size) {
             return RemoteViews(ctx.packageName, R.layout.widget_item_icon)
         }
-        val app = apps[position]
-        val layoutId = if (f.showLabels) {
-            if (f.labelShadow) R.layout.widget_item_label_shadow else R.layout.widget_item_label_plain
-        } else {
-            R.layout.widget_item_icon
-        }
-        val rv = RemoteViews(ctx.packageName, layoutId)
-        val density = ctx.resources.displayMetrics.density
-        val sizePx = (f.iconSizeDp * density).toInt().coerceIn(24, 256)
-        val bmp = IconTinting.render(ctx, app.pkg, app.activity, f.iconSpec(), sizePx, accent, surface)
-        if (bmp != null) {
-            rv.setImageViewBitmap(R.id.yashik_item_icon, bmp)
-        } else {
-            rv.setImageViewResource(R.id.yashik_item_icon, android.R.drawable.sym_def_app_icon)
-        }
-        if (f.showLabels) {
-            rv.setTextViewText(R.id.yashik_item_label, app.label.ifEmpty { app.pkg })
-            rv.setTextColor(R.id.yashik_item_label, f.labelColor)
-            rv.setTextViewTextSize(R.id.yashik_item_label, TypedValue.COMPLEX_UNIT_SP, f.labelSizeSp)
-        }
-        val fillIn = Intent().apply {
-            putExtra(WidgetClickReceiver.EXTRA_PKG, app.pkg)
-            putExtra(WidgetClickReceiver.EXTRA_ACTIVITY, app.activity)
-        }
-        rv.setOnClickFillInIntent(R.id.yashik_item_root, fillIn)
-        return rv
+        return FolderGrid.itemViews(ctx, f, apps[position], accent, surface)
     }
 
     override fun getLoadingView(): RemoteViews? = null

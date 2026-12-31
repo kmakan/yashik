@@ -1,6 +1,7 @@
 <script setup>
 // Настройки приложения. Каждое изменение сохраняется сразу (save_settings).
 import { computed, inject } from 'vue';
+import SegmentedField from '../../ui/SegmentedField.vue';
 
 const ctx = inject('yashik');
 const t = ctx.t;
@@ -43,34 +44,18 @@ async function patch(part) {
 
     <div class="section">
       <div class="card">
-        <div class="field">
-          <span class="field-label">{{ t('settings.language') }}</span>
-          <div class="segmented">
-            <button
-              v-for="o in langOptions"
-              :key="o.value"
-              type="button"
-              :class="{ active: settings.language === o.value }"
-              @click="patch({ language: o.value })"
-            >
-              {{ o.label }}
-            </button>
-          </div>
-        </div>
-        <div class="field">
-          <span class="field-label">{{ t('settings.uiTheme') }}</span>
-          <div class="segmented">
-            <button
-              v-for="o in themeOptions"
-              :key="o.value"
-              type="button"
-              :class="{ active: settings.uiTheme === o.value }"
-              @click="patch({ uiTheme: o.value })"
-            >
-              {{ o.label }}
-            </button>
-          </div>
-        </div>
+        <SegmentedField
+          :label="t('settings.language')"
+          :model-value="settings.language"
+          :options="langOptions"
+          @update:model-value="patch({ language: $event })"
+        />
+        <SegmentedField
+          :label="t('settings.uiTheme')"
+          :model-value="settings.uiTheme"
+          :options="themeOptions"
+          @update:model-value="patch({ uiTheme: $event })"
+        />
         <label class="row between" style="margin-top: 12px; cursor: pointer">
           <span style="font-size: 13px">{{ t('settings.refreshOnSave') }}</span>
           <input

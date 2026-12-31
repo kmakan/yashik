@@ -31,6 +31,7 @@ class FolderWidgetProvider : AppWidgetProvider() {
         fun component(ctx: Context): ComponentName = ComponentName(ctx, FolderWidgetProvider::class.java)
 
         fun updateAll(ctx: Context) {
+            IconTinting.clearCache()
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(component(ctx))
             for (id in ids) updateWidget(ctx, mgr, id)
@@ -77,14 +78,25 @@ class FolderWidgetProvider : AppWidgetProvider() {
                 val bottomPad = pad + if (titleVisible && folder.titlePosition == "bottom") titleHeightPx else 0
                 rv.setViewPadding(R.id.yashik_content, pad, topPad, pad, bottomPad)
 
-                // data-URI уникален для каждой перерисовки: иначе RemoteViewsAdapter
-                // переиспользует старый адаптер (кэш по filterEquals) и держит прежние
-                // RemoteViews коллекции до переустановки приложения.
-                val serviceIntent = Intent(ctx, FolderWidgetService::class.java).apply {
-                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                    data = Uri.parse("yashik://widget/" + widgetId + "/" + System.currentTimeMillis())
+                val accent = YashikColors.themeAccent(ctx)
+                val surface = YashikColors.themeSurface(ctx)
+                // Статическая коллекция (API 31+): элементы едут прямо в RemoteViews,
+                // без RemoteViewsService — виджет обновляется как обычная картинка и
+                // не залипает на кэше адаптера лаунчера.
+                val staticItems = FolderGrid.staticItems(ctx, folder, accent, surface)
+                if (staticItems != null) {
+                    val builder = RemoteViews.RemoteCollectionItems.Builder()
+                        .setHasStableIds(true)
+                        .setViewTypeCount(3)
+                    for (i in staticItems.indices) builder.addItem(i.toLong(), staticItems[i])
+                    rv.setRemoteAdapter(R.id.yashik_grid, builder.build())
+                } else {
+                    val serviceIntent = Intent(ctx, FolderWidgetService::class.java).apply {
+                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                        data = Uri.parse("yashik://widget/" + widgetId)
+                    }
+                    rv.setRemoteAdapter(widgetId, R.id.yashik_grid, serviceIntent)
                 }
-                rv.setRemoteAdapter(widgetId, R.id.yashik_grid, serviceIntent)
                 rv.setEmptyView(R.id.yashik_grid, R.id.yashik_empty)
                 val templateIntent = Intent(ctx, WidgetClickReceiver::class.java).apply {
                     action = WidgetClickReceiver.ACTION_CLICK
@@ -113,6 +125,29 @@ class FolderWidgetProvider : AppWidgetProvider() {
 
                 mgr.updateAppWidget(widgetId, rv)
                 mgr.notifyAppWidgetViewDataChanged(widgetId, R.id.yashik_grid)
+                // Лаунчер применяет RemoteViews асинхронно и часто теряет первый
+                // notify — повторяем отложенно, иначе иконки коллекции остаются
+                // прежними до переустановки приложения.
+                val h = android.os.Handler(android.os.Looper.getMainLooper())
+                for (d in longArrayOf(400L, 1200L)) {
+                    h.postDelayed({
+                        try {
+                            mgr.notifyAppWidgetViewDataChanged(widgetId, R.id.yashik_grid)
+                        } catch (t: Throwable) {
+                        }
+                    }, d)
+                }
+                // Повторная полная попытка (updateAppWidget + notify): если лаунчер
+                // отбросил первое применение, вторая попытка подхватывает новые иконки.
+                for (d in longArrayOf(1500L, 3200L)) {
+                    h.postDelayed({
+                        try {
+                            mgr.updateAppWidget(widgetId, rv)
+                            mgr.notifyAppWidgetViewDataChanged(widgetId, R.id.yashik_grid)
+                        } catch (t: Throwable) {
+                        }
+                    }, d)
+                }
             } catch (e: Throwable) {
                 Log.e(TAG, "updateWidget(" + widgetId + "): " + e.message)
             }
@@ -206,6 +241,21 @@ class FolderWidgetProvider : AppWidgetProvider() {
             when (kind) {
                 "circle" -> path.addOval(rect, Path.Direction.CW)
                 "pill" -> path.addRoundRect(rect, h / 2f, h / 2f, Path.Direction.CW)
+                "pin" -> {
+                    // Метка: капля — круг сверху во всю ширину и острый конец вниз.
+                    val wf = w.toFloat()
+                    val hf = h.toFloat()
+                    val r = wf / 2f
+                    val cy = r
+                    path.addOval(RectF(0f, 0f, wf, 2f * r), Path.Direction.CW)
+                    val tail = Path()
+                    val k = r * 0.62f
+                    tail.moveTo(wf / 2f - k, cy + r * 0.72f)
+                    tail.quadTo(wf / 2f - k * 0.35f, cy + r * 0.98f, wf / 2f, hf)
+                    tail.quadTo(wf / 2f + k * 0.35f, cy + r * 0.98f, wf / 2f + k, cy + r * 0.72f)
+                    tail.close()
+                    path.op(tail, Path.Op.UNION)
+                }
                 "squircle" -> {
                     val r = maxOf(radiusPx * 1.35f, minSide * 0.28f).coerceAtMost(minSide / 2f)
                     path.addRoundRect(rect, r, r, Path.Direction.CW)

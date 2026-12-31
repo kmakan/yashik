@@ -3880,7 +3880,7 @@ dependencies = [
 
 [[package]]
 name = "yashik"
-version = "0.2.8"
+version = "0.2.10"
 dependencies = [
  "serde",
  "serde_json",
@@ -3893,7 +3893,7 @@ dependencies = [
 
 [[package]]
 name = "yashik-model"
-version = "0.2.8"
+version = "0.2.10"
 dependencies = [
  "serde",
  "serde_json",
@@ -3901,7 +3901,7 @@ dependencies = [
 
 [[package]]
 name = "yashik-store"
-version = "0.2.8"
+version = "0.2.10"
 dependencies = [
  "serde",
  "serde_json",
@@ -3912,7 +3912,7 @@ dependencies = [
 
 [[package]]
 name = "yashik-theme"
-version = "0.2.8"
+version = "0.2.10"
 dependencies = [
  "serde",
  "serde_json",

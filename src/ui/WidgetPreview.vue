@@ -96,6 +96,20 @@ const boxStyle = computed(function () {
   else if (s.kind === 'circle') style.borderRadius = '50%';
   else if (s.kind === 'pill') style.borderRadius = '999px';
   else style.borderRadius = '0';
+  if (s.kind === 'pin') {
+    // Метка: капля (круг + острый конец вниз), как пин на карте.
+    const pin =
+      'url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\'' +
+      ' viewBox=\'0 0 100 130\' preserveAspectRatio=\'none\'>' +
+      '<path d=\'M50 0a50 50 0 0 1 50 50c0 32-22 55-50 80C22 105 0 82 0 50A50 50 0 0 1 50 0z\' fill=\'%23000\'/>' +
+      '</svg>")';
+    style.WebkitMaskImage = pin;
+    style.maskImage = pin;
+    style.WebkitMaskSize = '100% 100%';
+    style.maskSize = '100% 100%';
+    style.WebkitMaskRepeat = 'no-repeat';
+    style.maskRepeat = 'no-repeat';
+  }
   return style;
 });
 

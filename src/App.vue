@@ -98,7 +98,9 @@ onMounted(function () {
       <component v-else-if="currentView" :is="currentView" />
     </main>
 
-    <nav class="app-tabs">
+    <!-- В редакторе папки вкладки скрыты: кнопки «Сохранить папку»/«Удалить» не
+         должны оказываться под таб-баром (тап уходил в переключение вкладки). -->
+    <nav v-if="!state.openFolderId" class="app-tabs">
       <button
         v-for="feature in features"
         :key="feature.id"
