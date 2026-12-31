@@ -1,6 +1,6 @@
 [package]
 name = "yashik"
-version = "0.2.10"
+version = "0.2.11"
 edition = "2021"
 license = "MIT"
 description = "Ящик — оболочка Tauri 2: папки на главном экране Android (логика в Rust-крейтах)"

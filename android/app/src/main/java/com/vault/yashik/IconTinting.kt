@@ -279,7 +279,9 @@ object IconTinting {
         c.drawBitmap(bitmap, 0f, 0f, null)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.color = Color.WHITE
-        p.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+        // DST_IN: оставляем пиксели иконки только внутри формы (SRC_IN заменил бы
+        // их цвет на белый — «Без изменений» рисовал сплошные белые значки).
+        p.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
         c.drawPath(iconShapePath(shape, w, h), p)
         return out
     }
