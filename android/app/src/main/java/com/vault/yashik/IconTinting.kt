@@ -129,29 +129,12 @@ object IconTinting {
         val maxScale = if (d is AdaptiveIconDrawable) 1.6f else 1.0f
         val scale = (spec.scale.coerceIn(40, 160) / 100f).coerceAtMost(maxScale)
         val glyphSize = (if (hasBg) sizePx * 0.80f * scale else sizePx * scale).toInt().coerceAtLeast(8)
-        var mask = buildMask(d, spec.silhouette, glyphSize)
-        // Силуэт вышел сплошным (частый случай для «По яркости» на плотных
-        // иконках: яркость даёт маску на весь кадр, и раньше здесь возвращался
-        // renderPlain — иконка показывалась в ОРИГИНАЛЬНЫХ цветах, хотя в
-        // настройках выбран «Свой цвет» / «Как в теме»). Теперь пробуем другие
-        // способы построения силуэта, а если все сплошные — тонируем как есть:
-        // цвет из настроек важнее формы силуэта.
-        if (coverage(mask) > 0.80f) {
-            val chain = when (spec.silhouette) {
-                "luma" -> listOf("adaptive", "alpha")
-                "adaptive" -> listOf("luma", "alpha")
-                else -> listOf("adaptive", "luma")
-            }
-            for (altName in chain) {
-                val alt = buildMask(d, altName, glyphSize)
-                if (coverage(alt) < 0.85f) {
-                    mask.recycle()
-                    mask = alt
-                    break
-                }
-                alt.recycle()
-            }
-        }
+        // Силуэт: маска обязана быть «силуэтом» — не пустой (3–6 % площади:
+        // тонкие обрывки, которые на экране выглядят как «иконка не
+        // поменялась») и не сплошным квадратом. Выбираем первую валидную из
+        // трёх способов по порядку (выбранный пользователем — первым), иначе
+        // резерв — маска с покрытием ближе всего к 0.35.
+        val mask = chooseMask(d, spec.silhouette, glyphSize)
         val tinted = tintMask(mask, tint)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.alpha = (255 * spec.opacity.coerceIn(0f, 1f)).toInt()
@@ -192,6 +175,88 @@ object IconTinting {
             y += 3
         }
         return if (total == 0) 0f else opaque.toFloat() / total
+    }
+
+    /// Допустимое покрытие «силуэта»: ниже — пустая маска (обрывки), выше — сплошной квадрат.
+    private const val COV_MIN = 0.12f
+    private const val COV_MAX = 0.82f
+
+    /// Обрезка маски по содержимому и вписывание в кадр: у adaptive-иконок
+    /// логотип сидит в safe zone (66 из 108 dp), и маска-foreground даёт
+    /// покрытие 3–6 % — на плитке значок виден еле-еле («цвет не поменялся»).
+    /// После обрезки силуэт занимает ~90 % кадра.
+    private fun fitMask(mask: Bitmap): Bitmap {
+        val w = mask.width
+        val h = mask.height
+        var minX = w; var minY = h; var maxX = -1; var maxY = -1
+        var y = 0
+        while (y < h) {
+            var x = 0
+            while (x < w) {
+                if (Color.alpha(mask.getPixel(x, y)) > 24) {
+                    if (x < minX) minX = x
+                    if (x > maxX) maxX = x
+                    if (y < minY) minY = y
+                    if (y > maxY) maxY = y
+                }
+                x += 2
+            }
+            y += 2
+        }
+        if (maxX < 0) return mask
+        val bw = maxX - minX + 1
+        val bh = maxY - minY + 1
+        if (bw >= w * 0.85f && bh >= h * 0.85f) return mask
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val pad = (w * 0.05f).toInt()
+        val scale = Math.min((w - 2 * pad).toFloat() / bw, (h - 2 * pad).toFloat() / bh)
+        val dw = (bw * scale).toInt()
+        val dh = (bh * scale).toInt()
+        val dst = RectF((w - dw) / 2f, (h - dh) / 2f, (w + dw) / 2f, (h + dh) / 2f)
+        val src = android.graphics.Rect(minX, minY, maxX + 1, maxY + 1)
+        c.drawBitmap(mask, src, dst, p)
+        return out
+    }
+
+    /// Выбор силуэта из трёх способов (выбранный пользователем — первым).
+    private fun chooseMask(d: Drawable, preferred: String, glyphSize: Int): Bitmap {
+        val chain = when (preferred) {
+            "luma" -> listOf("luma", "adaptive", "alpha")
+            "adaptive" -> listOf("adaptive", "luma", "alpha")
+            else -> listOf("alpha", "adaptive", "luma")
+        }
+        var fallback: Bitmap? = null
+        var fallbackScore = Float.MAX_VALUE
+        for (name in chain) {
+            var m = buildMask(d, name, glyphSize)
+            var cov = coverage(m)
+            if (cov < COV_MIN) {
+                val fitted = fitMask(m)
+                val c2 = coverage(fitted)
+                if (c2 > cov) {
+                    m.recycle()
+                    m = fitted
+                    cov = c2
+                } else {
+                    fitted.recycle()
+                }
+            }
+            if (cov >= COV_MIN && cov <= COV_MAX) {
+                if (fallback != null) fallback.recycle()
+                return m
+            }
+            val score = Math.abs(cov - 0.35f)
+            if (fallback == null || score < fallbackScore) {
+                if (fallback != null) fallback.recycle()
+                fallback = m
+                fallbackScore = score
+            } else {
+                m.recycle()
+            }
+        }
+        return fallback!!
     }
 
     /// Силуэт-маска (белая с альфой), из которой потом получается цвет иконки.
