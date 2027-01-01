@@ -37,6 +37,19 @@ async function createFolder() {
   }
 }
 
+async function pin(folder) {
+  try {
+    const res = await ctx.pinFolder(folder.id);
+    if (res && res.requested) {
+      ctx.notify(t('widgets.requested'), 'ok');
+    } else if (res && res.supported === false && res.reason !== 'desktop') {
+      ctx.notify(t('widgets.unsupported'), 'error');
+    }
+  } catch (e) {
+    ctx.notify(t('toast.error', { error: String(e) }), 'error');
+  }
+}
+
 async function duplicate(folder) {
   try {
     await ctx.duplicateFolder(folder.id);
@@ -108,6 +121,9 @@ function move(folder, dir) {
           <div class="folder-card-actions">
             <button class="btn small primary" type="button" @click="ctx.openFolder(folder.id)">
               {{ t('folders.edit') }}
+            </button>
+            <button class="btn small" type="button" @click="pin(folder)">
+              {{ t('folders.pin') }}
             </button>
             <button class="btn small" type="button" @click="duplicate(folder)">
               {{ t('folders.duplicate') }}

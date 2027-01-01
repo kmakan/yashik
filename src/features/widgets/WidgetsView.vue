@@ -34,6 +34,10 @@ async function pin() {
     const res = await ctx.pinFolder(effectiveFolderId.value);
     if (res && res.requested) {
       pinMessage.value = t('widgets.requested');
+      // лаунчер создаёт виджет после подтверждения в своём диалоге —
+      // обновляем список чуть позже, иначе счётчик остаётся прежним
+      setTimeout(function () { ctx.refreshWidgetList(); }, 2500);
+      setTimeout(function () { ctx.refreshWidgetList(); }, 6000);
     } else if (res && res.supported === false && res.reason !== 'desktop') {
       pinMessage.value = t('widgets.unsupported');
       pinError.value = true;

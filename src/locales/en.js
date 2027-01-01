@@ -34,6 +34,7 @@ export default {
   'folders.new': 'New folder',
   'folders.defaultName': 'New folder',
   'folders.count': '{n} apps',
+  'folders.pin': 'To home screen',
   'folders.edit': 'Edit',
   'folders.duplicate': 'Duplicate',
   'folders.delete.confirm': 'Delete folder “{name}”? This cannot be undone.',
@@ -181,7 +182,7 @@ export default {
   'widgets.howto.1': 'Pick a folder and tap “Add widget” — the launcher will ask to confirm placement.',
   'widgets.howto.2': 'If no prompt appears: long-press the home screen → “Widgets” → “Yashik”.',
   'widgets.howto.3': 'Size and position are adjusted by the widget corner on the screen.',
-  'widgets.howto.4': 'Tap the folder name in the widget to open its editor.',
+  'widgets.howto.4': 'Short tap on empty space of the widget opens the full-screen folder; the folder editor is the Edit button in the folder list.',
   'widgets.note': 'The first widget uses the folder selected in the editor; the widget list refreshes when you return to the app.',
 
   'backup.title': 'Backup',
