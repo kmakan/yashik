@@ -137,6 +137,7 @@ export default {
   'tint.hex.valid': 'Цвет принят: {hex}',
   'tint.palette': 'Палитра',
   'tint.silhouette': 'Силуэт',
+  'tint.silhouette.tone': 'Оттенки темы (значок остаётся узнаваемым)',
   'tint.silhouette.adaptive': 'Адаптивный слой (monochrome)',
   'tint.silhouette.alpha': 'По прозрачности (альфа)',
   'tint.silhouette.luma': 'По яркости',

@@ -372,6 +372,10 @@ object IconTinting {
 
     /// Выбор силуэта из трёх способов (выбранный пользователем — первым).
     private fun chooseMask(d: Drawable, preferred: String, glyphSize: Int): Bitmap {
+        // «tone» — не силуэт, а окрашенная копия иконки: узнаваемость сохраняется
+        // (буквы/рисунок видны полутонами акцента). Ему не нужны проверки
+        // покрытия: маска = яркость, поэтому возвращаем сразу.
+        if (preferred == "tone") return buildMask(d, "tone", glyphSize)
         val chain = when (preferred) {
             "luma" -> listOf("luma", "adaptive", "alpha")
             "adaptive" -> listOf("adaptive", "luma", "alpha")
@@ -420,7 +424,7 @@ object IconTinting {
     /// Силуэт-маска (белая с альфой), из которой потом получается цвет иконки.
     private fun buildMask(d: Drawable, silhouette: String, size: Int): Bitmap {
         val base: Drawable = if (d is AdaptiveIconDrawable) {
-            if (silhouette == "luma") {
+            if (silhouette == "luma" || silhouette == "tone") {
                 d
             } else {
                 val mono: Drawable? = if (Build.VERSION.SDK_INT >= 33) d.monochrome else null
@@ -437,10 +441,28 @@ object IconTinting {
         val mask = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val mc = Canvas(mask)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.colorFilter = if (silhouette == "luma") lumaFilter(raw) else alphaFilter()
+        paint.colorFilter = when (silhouette) {
+            "luma" -> lumaFilter(raw)
+            "tone" -> toneFilter()
+            else -> alphaFilter()
+        }
         mc.drawBitmap(raw, 0f, 0f, paint)
         raw.recycle()
         return mask
+    }
+
+    /// Белая маска по яркости БЕЗ контраст-рампы: полутона сохраняются, и
+    /// окрашенная копия иконки остаётся узнаваемой («Силэт → Оттенки темы»).
+    /// Раньше «По яркости» прогоняло luma через контраст (clamp((l−0.15)/0.55)),
+    /// и от рисунка оставалась грубая клякса — приложение нельзя было угадать.
+    private fun toneFilter(): ColorMatrixColorFilter {
+        val m = floatArrayOf(
+            0f, 0f, 0f, 0f, 255f,
+            0f, 0f, 0f, 0f, 255f,
+            0f, 0f, 0f, 0f, 255f,
+            0.299f, 0.587f, 0.114f, 0f, 0f
+        )
+        return ColorMatrixColorFilter(ColorMatrix(m))
     }
 
     /// Белый силуэт по альфе исходной иконки.

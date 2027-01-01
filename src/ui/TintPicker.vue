@@ -33,6 +33,7 @@ const modeOptions = computed(function () {
 
 const silhouetteOptions = computed(function () {
   return [
+    { value: 'tone', label: t('tint.silhouette.tone') },
     { value: 'adaptive', label: t('tint.silhouette.adaptive') },
     { value: 'alpha', label: t('tint.silhouette.alpha') },
     { value: 'luma', label: t('tint.silhouette.luma') },

@@ -137,6 +137,7 @@ export default {
   'tint.hex.valid': 'Color accepted: {hex}',
   'tint.palette': 'Palette',
   'tint.silhouette': 'Silhouette',
+  'tint.silhouette.tone': 'Theme shades (icon stays recognizable)',
   'tint.silhouette.adaptive': 'Adaptive layer (monochrome)',
   'tint.silhouette.alpha': 'By transparency (alpha)',
   'tint.silhouette.luma': 'By luminance',

@@ -367,7 +367,7 @@ impl TintSpec {
     /// Нормализует перечисления и режим.
     pub fn normalize(&mut self) {
         self.mode = pick(&self.mode, &["auto", "custom", "none"], "auto");
-        self.silhouette = pick(&self.silhouette, &["adaptive", "alpha", "luma"], "adaptive");
+        self.silhouette = pick(&self.silhouette, &["tone", "adaptive", "alpha", "luma"], "adaptive");
         self.color = self.color.trim().to_string();
         if self.color.is_empty() {
             self.color = TintSpec::default().color;
