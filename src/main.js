@@ -28,8 +28,10 @@ app.provide('yashik', ctx);
 
 // Клик по виджету при уже открытом приложении: MainActivity зовёт эту функцию
 // через evaluateJavascript (onNewIntent).
-window.__yashikOpenFolder = function (id) {
-  if (id) store.openFolder(id);
+window.__yashikOpenFolder = function (id, screen) {
+  if (!id) return;
+  if (screen) store.openFolderScreen(id);
+  else store.openFolder(id);
 };
 
 app.mount('#app');

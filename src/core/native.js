@@ -76,5 +76,21 @@ export function createNative() {
         return '';
       }
     },
+    takeLaunchScreen() {
+      if (!b || !b.takeLaunchScreen) return false;
+      try {
+        return !!b.takeLaunchScreen();
+      } catch (e) {
+        return false;
+      }
+    },
+    launchApp(pkg, activity) {
+      if (!b || !b.launchApp) return;
+      try {
+        b.launchApp(pkg, activity || '');
+      } catch (e) {
+        // приложение удалено — молча
+      }
+    },
   };
 }

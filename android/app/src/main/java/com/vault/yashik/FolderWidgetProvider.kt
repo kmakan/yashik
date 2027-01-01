@@ -26,6 +26,9 @@ class FolderWidgetProvider : AppWidgetProvider() {
         const val ACTION_REFRESH = "com.vault.yashik.action.REFRESH"
         const val ACTION_OPEN_FOLDER = "com.vault.yashik.action.OPEN_FOLDER"
         const val EXTRA_FOLDER_ID = "folderId"
+        /// Короткий тап по пустому месту виджета открывает полноэкранную папку
+        /// (как в системных папках лаунчера), а не редактор.
+        const val EXTRA_OPEN_SCREEN = "openScreen"
         private const val TAG = "YashikWidget"
 
         fun component(ctx: Context): ComponentName = ComponentName(ctx, FolderWidgetProvider::class.java)
@@ -134,17 +137,21 @@ class FolderWidgetProvider : AppWidgetProvider() {
                 // между рядами дыра в целый ряд иконок). Остаток высоты уходит
                 // в ВЕРХНИЙ отступ: тогда нижний зазор = ровно «Нижний отступ»,
                 // а содержимое прижато к низу папки.
-                rv.setInt(R.id.yashik_grid, "setVerticalSpacing", gapYPx)
-                val rows = rowsFor(folder, cols)
-                var topExtra = 0
-                if (rows >= 1) {
-                    val rowH = iconPx + labelHeightPx(folder, density, metrics)
-                    val extra = hPx - topPad - bottomPad - rows * rowH - (rows - 1) * gapYPx
-                    if (extra > 0) topExtra = extra
-                }
+                // Сетка = «Колонок» × «Рядов» ячеек, иконка — в ЦЕНТРЕ своей
+                // ячейки (как в системной папке лаунчера). По горизонтали так и
+                // работало (GridView растягивает колонки), по вертикали свободное
+                // место раньше уходило одним куском. cellH — высота ячейки,
+                // шаг = cellH + gapY, сверху половина свободного места ячейки.
+                val rows = Math.max(1, rowsFor(folder, cols))
+                val rowH = iconPx + labelHeightPx(folder, density, metrics)
+                val availH = hPx - topPad - bottomPad
+                val cellH = (availH - (rows - 1) * gapYPx) / rows
+                val spacing = (cellH + gapYPx - rowH).coerceAtLeast(0)
+                val topExtra = ((cellH - rowH) / 2).coerceAtLeast(0)
+                rv.setInt(R.id.yashik_grid, "setVerticalSpacing", spacing)
                 rv.setViewPadding(R.id.yashik_content, pad, topPad + topExtra, pad, bottomPad)
 
-                rv.setOnClickPendingIntent(R.id.yashik_root, openEditorIntent(ctx, folder.id, widgetId))
+                rv.setOnClickPendingIntent(R.id.yashik_root, openScreenIntent(ctx, folder.id, widgetId))
 
                 mgr.updateAppWidget(widgetId, rv)
                 mgr.notifyAppWidgetViewDataChanged(widgetId, R.id.yashik_grid)
@@ -190,6 +197,22 @@ class FolderWidgetProvider : AppWidgetProvider() {
             return if (folder.showLabels) {
                 (folder.labelSizeSp * metrics.scaledDensity * 1.35f + 2f * density).toInt()
             } else 0
+        }
+
+        /// Касание пустого места в виджете: открыть полноэкранную папку.
+        private fun openScreenIntent(ctx: Context, folderId: String, widgetId: Int): PendingIntent {
+            val intent = Intent(ctx, MainActivity::class.java).apply {
+                action = ACTION_OPEN_FOLDER
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(EXTRA_FOLDER_ID, folderId)
+                putExtra(EXTRA_OPEN_SCREEN, true)
+            }
+            return PendingIntent.getActivity(
+                ctx,
+                300000 + widgetId,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
         }
 
         private fun openEditorIntent(ctx: Context, folderId: String, widgetId: Int): PendingIntent {

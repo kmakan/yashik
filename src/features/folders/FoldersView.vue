@@ -3,6 +3,7 @@
 import { computed, inject } from 'vue';
 import { askConfirm } from '../../ui/confirm.js';
 import FolderEditor from './FolderEditor.vue';
+import FolderScreen from './FolderScreen.vue';
 
 const ctx = inject('yashik');
 const t = ctx.t;
@@ -72,6 +73,7 @@ function move(folder, dir) {
 
 <template>
   <div>
+    <FolderScreen v-if="state.screenFolderId" />
     <FolderEditor v-if="editing" :folder="editing" />
 
     <template v-else>

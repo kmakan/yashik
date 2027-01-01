@@ -192,10 +192,59 @@ class NativeBridge(private val activity: Activity) {
 
     @JavascriptInterface
     fun takeLaunchFolder(): String {
+        // 1) из intent (холодный старт по клику в виджете)
         val intent = activity.intent
-        if (intent == null) return ""
-        val id = intent.getStringExtra(FolderWidgetProvider.EXTRA_FOLDER_ID) ?: ""
-        if (id.isNotEmpty()) intent.removeExtra(FolderWidgetProvider.EXTRA_FOLDER_ID)
-        return id
+        if (intent != null) {
+            val id = intent.getStringExtra(FolderWidgetProvider.EXTRA_FOLDER_ID) ?: ""
+            if (id.isNotEmpty()) {
+                intent.removeExtra(FolderWidgetProvider.EXTRA_FOLDER_ID)
+                MainActivity.pendingScreen = intent.getBooleanExtra(FolderWidgetProvider.EXTRA_OPEN_SCREEN, false)
+                intent.removeExtra(FolderWidgetProvider.EXTRA_OPEN_SCREEN)
+                return id
+            }
+        }
+        // 2) отложенный onNewIntent, пришедший до готовности WebView
+        val pending = MainActivity.pendingFolderId
+        if (pending.isNotEmpty()) {
+            MainActivity.pendingFolderId = ""
+            return pending
+        }
+        return ""
+    }
+
+    /// true — открыть полноэкранную папку (тап по пустому месту виджета),
+    /// false — обычный редактор (кнопка «Редактировать» / вкладка «Папки»).
+    @JavascriptInterface
+    fun takeLaunchScreen(): Boolean {
+        val screen = MainActivity.pendingScreen
+        MainActivity.pendingScreen = false
+        return screen
+    }
+
+    /// Запуск приложения из полноэкранной папки (тот же путь, что у клика по
+    /// иконке в виджете).
+    @JavascriptInterface
+    fun launchApp(pkg: String, activityName: String) {
+        main.post {
+            try {
+                var launch: Intent? = null
+                if (activityName.isNotEmpty()) {
+                    launch = Intent(Intent.ACTION_MAIN).apply {
+                        addCategory(Intent.CATEGORY_LAUNCHER)
+                        component = ComponentName(pkg, activityName)
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+                    }
+                }
+                if (launch == null) {
+                    launch = ctx.packageManager.getLaunchIntentForPackage(pkg)
+                }
+                if (launch != null) {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    ctx.startActivity(launch)
+                }
+            } catch (e: Throwable) {
+                // приложение удалено — молча
+            }
+        }
     }
 }

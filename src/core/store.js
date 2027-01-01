@@ -14,6 +14,7 @@ export function createAppState({ api, native, i18n, toast }) {
     platform: 'web',
     tab: 'folders',
     openFolderId: null,
+    screenFolderId: null,
     systemTheme: { accent: '#A6C8FF', surface: '#273141', isNight: true, available: false },
     widgets: [],
     toast: null,
@@ -73,7 +74,14 @@ export function createAppState({ api, native, i18n, toast }) {
       await refreshWidgetList();
       const launchFolder = native.takeLaunchFolder();
       if (launchFolder) {
-        state.openFolderId = launchFolder;
+        // Холодный старт с виджета: короткий тап по пустому месту открывает
+        // полноэкранную папку (screen), обычный вход — редактор.
+        if (native.takeLaunchScreen && native.takeLaunchScreen()) {
+          state.screenFolderId = launchFolder;
+          state.openFolderId = null;
+        } else {
+          state.openFolderId = launchFolder;
+        }
         state.tab = 'folders';
       }
       state.ready = true;
@@ -231,10 +239,19 @@ export function createAppState({ api, native, i18n, toast }) {
     },
     openFolder(id) {
       state.openFolderId = id;
+      state.screenFolderId = null;
       state.tab = 'folders';
     },
     closeFolder() {
       state.openFolderId = null;
+    },
+    openFolderScreen(id) {
+      state.screenFolderId = id;
+      state.openFolderId = null;
+      state.tab = 'folders';
+    },
+    closeFolderScreen() {
+      state.screenFolderId = null;
     },
   };
 }
