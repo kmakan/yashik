@@ -171,6 +171,12 @@ function moveApp(idx, dir) {
   if (to < 0 || to >= draft.apps.length) return;
   const item = draft.apps.splice(idx, 1)[0];
   draft.apps.splice(to, 0, item);
+  // «По имени» при сохранении пересортировывает список заново (Rust-модель),
+  // и ручное перемещение терялось. Первое же ↑/↓ переключает на «Вручную».
+  if (draft.layout.sort !== 'manual') {
+    draft.layout.sort = 'manual';
+    ctx.notify(t('editor.sort.autoManual'), 'ok');
+  }
 }
 
 function addAllMissing() {
@@ -312,7 +318,10 @@ function useSkin(preset) {
         <div v-if="draft.apps.length === 0" class="hint" style="margin-top: 10px">
           {{ t('editor.apps.empty') }}
         </div>
-        <div v-else class="app-list" style="margin-top: 10px">
+        <p v-if="draft.apps.length > 1 && draft.layout.sort !== 'manual'" class="hint" style="margin-top: 8px">
+          {{ t('editor.sort.locked') }}
+        </p>
+        <div v-if="draft.apps.length > 0" class="app-list" style="margin-top: 10px">
           <div v-for="(app, idx) in draft.apps" :key="app.package + '/' + app.activity" class="app-row">
             <img v-if="appIcons[app.package + '/' + app.activity]" class="app-icon" :src="appIcons[app.package + '/' + app.activity]" alt="" />
             <span v-else class="app-icon placeholder">{{ (app.label || app.package || '?').slice(0, 1).toUpperCase() }}</span>

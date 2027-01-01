@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.28.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.29.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
@@ -92,6 +92,14 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что изменено в v0.2.29
+
+- **Ручное перемещение иконок снова работает.** При сортировке «По имени
+  (А→Я / Я→А)» Rust-модель при сохранении пересортировывает `apps` заново —
+  перемещение ↑/↓ терялось. Теперь первое же нажатие ↑/↓ переключает
+  «Сортировка» на «Вручную» (тост-подсказка), и порядок сохраняется; пока
+  сортировка не manual, над списком приложений видна подсказка об этом.
 
 ### Что изменено в v0.2.28
 

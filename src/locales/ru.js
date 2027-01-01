@@ -82,6 +82,8 @@ export default {
   'editor.gapY': 'Отступ между рядами, dp',
   'editor.padding': 'Внутренний отступ, dp',
   'editor.paddingBottom': 'Нижний отступ, dp',
+  'editor.sort.autoManual': 'Порядок изменён вручную — сортировка переключена на «Вручную».',
+  'editor.sort.locked': 'Порядок сейчас задаёт сортировка. Кнопки ↑ ↓ переключат её на «Вручную».',
   'editor.sort': 'Сортировка',
   'editor.sort.manual': 'Вручную',
   'editor.sort.name': 'По имени (А→Я)',

@@ -82,6 +82,8 @@ export default {
   'editor.gapY': 'Row gap, dp',
   'editor.padding': 'Inner padding, dp',
   'editor.paddingBottom': 'Bottom padding, dp',
+  'editor.sort.autoManual': 'Order changed manually — sort switched to Manual.',
+  'editor.sort.locked': 'Order is currently driven by sorting. The ↑ ↓ buttons switch it to Manual.',
   'editor.sort': 'Sort',
   'editor.sort.manual': 'Manual',
   'editor.sort.name': 'By name (A→Z)',

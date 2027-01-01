@@ -1,6 +1,6 @@
 [package]
 name = "yashik-theme"
-version = "0.2.28"
+version = "0.2.29"
 edition = "2021"
 license = "MIT"
 description = "Yashik: цвета, HEX-парсер, палитра и разрешение цвета иконок (авто/свой/HEX)"
