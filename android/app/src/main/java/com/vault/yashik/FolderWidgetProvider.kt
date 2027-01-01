@@ -181,7 +181,11 @@ class FolderWidgetProvider : AppWidgetProvider() {
         ): Int {
             val n = folder.apps.size
             if (n == 0) return gapYPx
-            val rows = (n + cols - 1) / cols
+            // layout.rows — фиксированный размер папки (например 2×3): сетка
+            // держит столько рядов, сколько задано, даже если приложений
+            // меньше; лишние приложения листаются. 0 — по содержимому.
+            val computed = (n + cols - 1) / cols
+            val rows = Math.max(computed, folder.rows)
             if (rows < 2) return gapYPx
             val labelH = if (folder.showLabels) {
                 (folder.labelSizeSp * metrics.scaledDensity * 1.35f + 2f * density).toInt()

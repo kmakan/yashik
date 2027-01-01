@@ -112,30 +112,32 @@ function pickSwatch(hex) {
         @update:model-value="patchTint({ silhouette: $event })"
       />
       <p class="hint">{{ t('tint.silhouette.hint') }}</p>
-
-      <SegmentedField
-        :label="t('tint.bg.kind')"
-        :model-value="bg.kind"
-        :options="bgOptions"
-        @update:model-value="patchBg({ kind: $event })"
-      />
-      <ColorField
-        v-if="bg.kind === 'custom'"
-        :label="t('tint.bg.color')"
-        :model-value="bg.color"
-        :placeholder="t('tint.hex.placeholder')"
-        :invalid-text="t('tint.hex.invalid')"
-        @update:model-value="patchBg({ color: $event })"
-      />
-      <SliderField
-        v-if="bg.kind !== 'transparent'"
-        :label="t('tint.bg.opacity')"
-        :model-value="bg.opacity"
-        :min="0.1"
-        :max="1"
-        :step="0.05"
-        @update:model-value="patchBg({ opacity: $event })"
-      />
     </template>
+
+    <!-- Фон под иконкой не зависит от режима цвета: плитка рисуется и под
+         оригинальными иконками, поэтому выбор цвета есть всегда. -->
+    <SegmentedField
+      :label="t('tint.bg.kind')"
+      :model-value="bg.kind"
+      :options="bgOptions"
+      @update:model-value="patchBg({ kind: $event })"
+    />
+    <ColorField
+      v-if="bg.kind === 'custom'"
+      :label="t('tint.bg.color')"
+      :model-value="bg.color"
+      :placeholder="t('tint.hex.placeholder')"
+      :invalid-text="t('tint.hex.invalid')"
+      @update:model-value="patchBg({ color: $event })"
+    />
+    <SliderField
+      v-if="bg.kind !== 'transparent'"
+      :label="t('tint.bg.opacity')"
+      :model-value="bg.opacity"
+      :min="0.1"
+      :max="1"
+      :step="0.05"
+      @update:model-value="patchBg({ opacity: $event })"
+    />
   </div>
 </template>

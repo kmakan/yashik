@@ -75,6 +75,7 @@ export default {
   'editor.autoGrid': 'Columns fit widget width',
   'editor.autoGrid.hint': 'Stretch the widget wide — icons go in one row; squeeze it to one column — icons go in one column. Columns are computed from widget width, so the manual slider below is disabled.',
   'editor.rows': 'Rows (0 — content height)',
+  'editor.rows.hint': 'Fixed folder size: grid = Columns × Rows (e.g. 2×3 or 4×4). 0 — as many rows as the apps need; extra apps scroll.',
   'editor.iconSize': 'Icon size, dp',
   'editor.gapX': 'Column gap, dp',
   'editor.gapY': 'Row gap, dp',

@@ -91,16 +91,31 @@ object IconTinting {
             "custom" -> YashikColors.parseHex(spec.colorHex, accent)
             else -> accent
         }
-        return if (tint != null) renderTinted(d, spec, tint, sizePx, surface, pkg) else renderPlain(d, spec, sizePx)
+        return if (tint != null) renderTinted(d, spec, tint, sizePx, surface, pkg) else renderPlain(d, spec, sizePx, surface)
     }
 
-    private fun renderPlain(d: Drawable, spec: Spec, sizePx: Int): Bitmap {
+    private fun renderPlain(d: Drawable, spec: Spec, sizePx: Int, surface: Int): Bitmap {
         val out = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
+        // Плитка под иконкой: раньше её рисовал только renderTinted, и при
+        // режиме «Без изменений (оригинальные иконки)» настройка «Фон под
+        // иконкой» вообще исчезала из редактора — задать цвет было нельзя.
+        val bg = when (spec.bgKind) {
+            "theme" -> YashikColors.withAlpha(surface, spec.bgOpacity)
+            "custom" -> YashikColors.withAlpha(YashikColors.parseHex(spec.bgColorHex, surface), spec.bgOpacity)
+            else -> 0
+        }
+        val hasBg = Color.alpha(bg) > 0
+        if (hasBg) {
+            val pb = Paint(Paint.ANTI_ALIAS_FLAG)
+            pb.color = bg
+            canvas.drawPath(iconShapePath(spec.shape, sizePx, sizePx), pb)
+        }
         // Оригинал не увеличиваем: при scale > 100 значок обрезается по краям
         // (плотные bitmap-иконки превращаются в цветной квадрат).
         val scale = spec.scale.coerceIn(40, 100) / 100f
-        val drawSize = (sizePx * scale).toInt().coerceAtLeast(8)
+        val baseSize = if (hasBg) sizePx * 0.80f else sizePx.toFloat()
+        val drawSize = (baseSize * scale).toInt().coerceAtLeast(8)
         val off = ((sizePx - drawSize) / 2).toFloat()
         d.setBounds(0, 0, drawSize, drawSize)
         canvas.save()
