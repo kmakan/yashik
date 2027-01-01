@@ -129,16 +129,17 @@ class FolderWidgetProvider : AppWidgetProvider() {
                 }
                 rv.setInt(R.id.yashik_grid, "setNumColumns", cols)
                 rv.setInt(R.id.yashik_grid, "setHorizontalSpacing", gapXPx)
-                rv.setInt(R.id.yashik_grid, "setVerticalSpacing",
-                    stretchGapY(folder, cols, hPx, topPad, bottomPad, iconPx, gapYPx, density, metrics))
-                // Один ряд: остаток высоты GridView прижимает к верху, и «Нижний
-                // отступ» (paddingBottom) не работает — низ папки остаётся на
-                // 100+ px больше верхнего. Отдаём остаток в ВЕРХНИЙ отступ:
-                // тогда нижний зазор = ровно paddingBottom (0 → иконки у кромки).
+                // «Отступ между рядами» — ровно то, что задано: свободную высоту
+                // в промежуток между рядами не размазываем (иначе при 2×2 и gapY=0
+                // между рядами дыра в целый ряд иконок). Остаток высоты уходит
+                // в ВЕРХНИЙ отступ: тогда нижний зазор = ровно «Нижний отступ»,
+                // а содержимое прижато к низу папки.
+                rv.setInt(R.id.yashik_grid, "setVerticalSpacing", gapYPx)
+                val rows = rowsFor(folder, cols)
                 var topExtra = 0
-                if (rowsFor(folder, cols) < 2) {
+                if (rows >= 1) {
                     val rowH = iconPx + labelHeightPx(folder, density, metrics)
-                    val extra = hPx - topPad - bottomPad - rowH
+                    val extra = hPx - topPad - bottomPad - rows * rowH - (rows - 1) * gapYPx
                     if (extra > 0) topExtra = extra
                 }
                 rv.setViewPadding(R.id.yashik_content, pad, topPad + topExtra, pad, bottomPad)
@@ -173,31 +174,6 @@ class FolderWidgetProvider : AppWidgetProvider() {
             } catch (e: Throwable) {
                 Log.e(TAG, "updateWidget(" + widgetId + "): " + e.message)
             }
-        }
-
-        /// Свободное место по высоте делим между рядами: GridView прижимает
-        /// строки к верху, и при нескольких иконках весь остаток уходил вниз —
-        /// нижний отступ выглядел в разы больше верхнего и боковых.
-        private fun stretchGapY(
-            folder: WidgetFolder,
-            cols: Int,
-            hPx: Int,
-            topPad: Int,
-            bottomPad: Int,
-            iconPx: Int,
-            gapYPx: Int,
-            density: Float,
-            metrics: android.util.DisplayMetrics
-        ): Int {
-            val n = folder.apps.size
-            if (n == 0) return gapYPx
-            val rows = rowsFor(folder, cols)
-            if (rows < 2) return gapYPx
-            val rowH = iconPx + labelHeightPx(folder, density, metrics)
-            val availH = hPx - topPad - bottomPad
-            val extra = availH - rows * rowH - (rows - 1) * gapYPx
-            if (extra <= 0) return gapYPx
-            return gapYPx + extra / (rows - 1)
         }
 
         /// layout.rows — фиксированный размер папки (например 2×3): сетка держит

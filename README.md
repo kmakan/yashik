@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.25.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.26.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
@@ -92,6 +92,16 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что изменено в v0.2.26
+
+- **«Отступ между рядами» больше не растягивается.** Раньше свободную высоту
+  виджета `stretchGapY` размазывал по промежуткам между рядами: при 2×2 и
+  gapY=0 между рядами была дыра 299 px — «ещё один ряд поместится». Теперь
+  `setVerticalSpacing(gapYPx)` — ровно заданное значение, а остаток высоты
+  уходит в ВЕРХНИЙ отступ (нижний зазор = «Нижний отступ»).
+- Проверено на 2×2: было ряды 243…399 и 698…854 (дыра 299 px); после — ряды
+  прижаты к низу с шагом rowH+gapY.
 
 ### Что изменено в v0.2.25
 
