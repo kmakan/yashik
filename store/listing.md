@@ -1,6 +1,6 @@
 # Карточка магазина: «Ящик» (Yashik)
 
-Пакет: `com.vault.yashik` · версия: 0.2.8 (`versionCode` 2008) · APK: `~/Downloads/yashik-0.2.8.apk`
+Пакет: `com.vault.yashik` · версия: 0.2.29 (`versionCode` 2029) · APK: `~/Downloads/yashik-0.2.29.apk`
 Тип: бесплатное, без встроенных покупок и рекламы.
 
 ## Ссылки
@@ -33,12 +33,13 @@
 
 ВОЗМОЖНОСТИ
 
-• Папки до 60 приложений: поиск по названию и пакету, порядок вручную или по имени, значки как в системе.
-• Нативный виджет на главном экране: размер меняется за угол, сетка колонок и строк подстраивается сама, длинный список прокручивается, иконки открывают приложения.
-• Тонировка значков: как в теме, из палитры или по своему HEX-коду; силуэт по форме значка или адаптивный.
+• Папки до 60 приложений: поиск по названию и пакету, порядок стрелками ↑ ↓ или по имени, значки как в системе.
+• Нативный виджет на главном экране: размер меняется за угол, сетка колонок и строк подстраивается сама или задаётся вручную (колонки, ряды, размер значков, отступы), длинный список прокручивается, иконки открывают приложения.
+• Короткий тап по пустому месту виджета открывает папку на весь экран — с прокруткой, если приложений много.
+• Тонировка значков: как в теме, из палитры или по своему HEX-коду; силуэт — адаптивный слой, прозрачность (альфа), яркость или оттенки темы.
 • Скины одним нажатием: Material You, Стекло, Минимал, Неон, Классика.
 • Оформление: заголовок папки, подписи под значками, форма значков, тени, отступы, прозрачность и размытие фона.
-• Несколько папок на выбор — каждый виджет показывает выбранную папку.
+• Несколько папок: кнопка «На главный экран» в карточке папки добавляет для неё виджет, каждый виджет показывает свою папку.
 • Резервная копия: экспорт всех папок и настроек в JSON и импорт обратно.
 • Тёмная, светлая и системная тема; интерфейс на русском и английском.
 
@@ -71,12 +72,13 @@ Free, no ads, no sign-up and no internet access: the app has no INTERNET permiss
 
 FEATURES
 
-• Folders with up to 60 apps: search by name or package, manual or alphabetical order, system icons.
-• Native home screen widget: resize by the corner, the grid of columns and rows adapts automatically, long lists scroll, icons launch apps.
-• Icon tinting: follow the theme, pick from a palette or set your own HEX code; shape-based or adaptive silhouette.
+• Folders with up to 60 apps: search by name or package, reorder with the ↑ ↓ arrows or sort alphabetically, system icons.
+• Native home screen widget: resize by the corner, the grid of columns and rows adapts automatically or set it by hand (columns, rows, icon size, spacing), long lists scroll, icons launch apps.
+• A short tap on the empty area of the widget opens the folder full screen — with scrolling when there are many apps.
+• Icon tinting: follow the theme, pick from a palette or set your own HEX code; silhouette from the adaptive layer, the alpha channel, luminance or theme tones.
 • One-tap skins: Material You, Glass, Minimal, Neon, Classic.
 • Look and feel: folder title, labels under icons, icon shape, shadows, padding, background transparency and blur.
-• Several folders — each widget shows the folder you choose.
+• Several folders: the “To home screen” button on a folder card adds a widget for it; each widget shows its own folder.
 • Backup: export all folders and settings to JSON and import them back.
 • Dark, light and system theme; Russian and English UI.
 
