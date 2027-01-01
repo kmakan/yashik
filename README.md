@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.18.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.19.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
@@ -92,6 +92,15 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что изменено в v0.2.19
+
+- **Сплошной квадрат в силуэте больше не считается силуэтом.** У FixPrice и Дикси
+  foreground — полноразмерная квадратная плашка: «По прозрачности» давала ровный
+  квадрат (coverage 0.444, bbox заполнен на 1.00), и вместо значка рисовался
+  квадрат. Добавлена проверка `bboxFill` (доля непрозрачных пикселей в пределах их
+  bbox ≤ 0.90): такие маски отбрасываются, перебор уходит на `luma` — у FixPrice
+  0.730/0.73, у Дикси 0.674/0.66, значки стали читаемыми.
 
 ### Что изменено в v0.2.18
 

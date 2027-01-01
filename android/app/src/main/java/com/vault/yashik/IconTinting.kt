@@ -187,6 +187,8 @@ object IconTinting {
     /// Допустимое покрытие «силуэта»: ниже — пустая маска (обрывки), выше — сплошной квадрат.
     private const val COV_MIN = 0.12f
     private const val COV_MAX = 0.82f
+    /// Силуэт не должен быть сплошным прямоугольником (bbox заполнен весь).
+    private const val BBOX_FILL_MAX = 0.90f
 
     /// Обрезка маски по содержимому и вписывание в кадр: у adaptive-иконок
     /// логотип сидит в safe zone (66 из 108 dp), и маска-foreground даёт
@@ -227,6 +229,34 @@ object IconTinting {
         return out
     }
 
+    /// Доля непрозрачных пикселей внутри их же ограничивающего прямоугольника:
+    /// 1.0 — сплошной квадрат/прямоугольник (это не силуэт: у FixPrice/Дикси
+    /// foreground — полноразмерная квадратная плашка, и «По прозрачности»
+    /// давала ровный квадрат 0.444 от кадра).
+    private fun bboxFill(bmp: Bitmap): Float {
+        var opaque = 0
+        var minX = bmp.width; var minY = bmp.height; var maxX = -1; var maxY = -1
+        var y = 0
+        while (y < bmp.height) {
+            var x = 0
+            while (x < bmp.width) {
+                if (Color.alpha(bmp.getPixel(x, y)) > 24) {
+                    opaque++
+                    if (x < minX) minX = x
+                    if (x > maxX) maxX = x
+                    if (y < minY) minY = y
+                    if (y > maxY) maxY = y
+                }
+                x += 2
+            }
+            y += 2
+        }
+        if (opaque == 0 || maxX < 0) return 0f
+        val w = maxX - minX + 2
+        val h = maxY - minY + 2
+        return opaque.toFloat() / (w * h / 4f)
+    }
+
     /// Выбор силуэта из трёх способов (выбранный пользователем — первым).
     private fun chooseMask(d: Drawable, preferred: String, glyphSize: Int): Bitmap {
         val chain = when (preferred) {
@@ -257,7 +287,8 @@ object IconTinting {
                     }
                 }
             }
-            if (cov >= COV_MIN && cov <= COV_MAX) {
+            val fill = bboxFill(m)
+            if (cov >= COV_MIN && cov <= COV_MAX && fill <= BBOX_FILL_MAX) {
                 if (fallback != null) fallback.recycle()
                 return m
             }
