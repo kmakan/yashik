@@ -71,7 +71,14 @@ object IconTinting {
             if (hit != null && !hit.isRecycled) return hit
         }
         val drawable = loadIcon(ctx, pkg, activity) ?: return null
-        val bitmap = renderDrawable(drawable, spec, sizePx, accent, surface, pkg)
+        // Ошибка одной иконки не должна срывать обновление всего виджета:
+        // раньше исключение в рендере оставляло на экране старую папку целиком.
+        val bitmap = try {
+            renderDrawable(drawable, spec, sizePx, accent, surface, pkg)
+        } catch (t: Throwable) {
+            android.util.Log.w("YashikTint", "render " + pkg + ": " + t.message)
+            return null
+        }
         synchronized(cache) {
             cache[key] = bitmap
         }
@@ -233,14 +240,21 @@ object IconTinting {
             var m = buildMask(d, name, glyphSize)
             var cov = coverage(m)
             if (cov < COV_MIN) {
+                // fitMask возвращает ТУ ЖЕ маску, если содержимое уже занимает
+                // кадр или маска пустая. Раньше её тут же рециклили как
+                // «бесполезную» — и в tintMask падало «Can't copy a recycled
+                // bitmap»: обновление виджета срывалось целиком и на экране
+                // оставались старые приложения и настройки.
                 val fitted = fitMask(m)
                 val c2 = coverage(fitted)
-                if (c2 > cov) {
-                    m.recycle()
-                    m = fitted
-                    cov = c2
-                } else {
-                    fitted.recycle()
+                if (fitted !== m) {
+                    if (c2 > cov) {
+                        m.recycle()
+                        m = fitted
+                        cov = c2
+                    } else {
+                        fitted.recycle()
+                    }
                 }
             }
             if (cov >= COV_MIN && cov <= COV_MAX) {

@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.17.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.18.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
@@ -92,6 +92,16 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что изменено в v0.2.18
+
+- **Обновление виджета больше не срывается из-за одной иконки.** В `chooseMask`
+  `fitMask` возвращает ту же маску, когда содержимое уже занимает кадр или маска
+  пустая, — её рециклили и в `tintMask` падало `Can't copy a recycled bitmap`.
+  `updateWidget` ловил исключение целиком: на экране оставались СТАРЫЕ
+  приложения и настройки папки (лог: `updateWidget(13): Can't copy a recycled
+  bitmap`). Теперь та же маска не рециклится, а ошибка рендера одной иконки
+  пишется в лог (`YashikTint: render …`) и не валит весь виджет.
 
 ### Что изменено в v0.2.17
 
