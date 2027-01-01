@@ -21,6 +21,10 @@ const props = defineProps({
 
 const MAX_APPS = 60;
 const draft = reactive(JSON.parse(JSON.stringify(props.folder)));
+// Нижний отступ по умолчанию равен общему (в JSON его может не быть).
+if (draft.layout.paddingBottom === undefined || draft.layout.paddingBottom === null) {
+  draft.layout.paddingBottom = draft.layout.padding;
+}
 const resolved = ref(null);
 const pickerOpen = ref(false);
 const dirty = ref(false);
@@ -79,6 +83,14 @@ watch(
   },
   { deep: true }
 );
+
+// Пока нижний отступ не трогали отдельно, он повторяет общий.
+function onPaddingInput(v) {
+  const prev = draft.layout.padding;
+  draft.layout.padding = v;
+  const pb = draft.layout.paddingBottom;
+  if (pb === undefined || pb === null || pb === prev) draft.layout.paddingBottom = v;
+}
 
 function updateResolved() {
   ctx.resolveTint(JSON.parse(JSON.stringify(draft.icons.tint)), JSON.parse(JSON.stringify(draft.icons.tintBg))).then(function (r) {
@@ -326,7 +338,15 @@ function useSkin(preset) {
         <SliderField v-model="draft.layout.iconSize" :label="t('editor.iconSize')" :min="28" :max="96" :step="2" />
         <SliderField v-model="draft.layout.gapX" :label="t('editor.gapX')" :min="0" :max="32" :step="1" />
         <SliderField v-model="draft.layout.gapY" :label="t('editor.gapY')" :min="0" :max="32" :step="1" />
-        <SliderField v-model="draft.layout.padding" :label="t('editor.padding')" :min="0" :max="32" :step="1" />
+        <SliderField
+          :model-value="draft.layout.padding"
+          :label="t('editor.padding')"
+          :min="0"
+          :max="32"
+          :step="1"
+          @update:model-value="onPaddingInput"
+        />
+        <SliderField v-model="draft.layout.paddingBottom" :label="t('editor.paddingBottom')" :min="0" :max="32" :step="1" />
         <SegmentedField v-model="draft.layout.sort" :label="t('editor.sort')" :options="sortOptions" />
         <ToggleField v-model="draft.layout.showLabels" :label="t('editor.showLabels')" />
       </div>

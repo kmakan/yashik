@@ -193,6 +193,9 @@ pub struct Layout {
     pub gap_y: u32,
     /// Внутренний отступ содержимого от края фона.
     pub padding: u32,
+    /// Нижний отступ отдельно (0..32); `None` = как `padding`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub padding_bottom: Option<u32>,
     /// `manual` | `name` | `nameDesc`
     pub sort: String,
     /// Показывать подписи приложений под иконками.
@@ -209,6 +212,7 @@ impl Default for Layout {
             gap_x: 8,
             gap_y: 8,
             padding: 8,
+            padding_bottom: None,
             sort: "manual".into(),
             show_labels: false,
         }
@@ -390,6 +394,9 @@ impl Layout {
         self.gap_x = clamp(self.gap_x, limits::GAP_MIN, limits::GAP_MAX);
         self.gap_y = clamp(self.gap_y, limits::GAP_MIN, limits::GAP_MAX);
         self.padding = clamp(self.padding, 0, limits::PADDING_MAX);
+        if let Some(pb) = self.padding_bottom {
+            self.padding_bottom = Some(clamp(pb, 0, limits::PADDING_MAX));
+        }
         self.sort = pick(&self.sort, &["manual", "name", "nameDesc"], "manual");
     }
 }

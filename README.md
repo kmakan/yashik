@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.15.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.16.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
@@ -92,6 +92,17 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что изменено в v0.2.16
+
+- **Нижний отступ отдельно (слайдер «Нижний отступ, dp»).** Поле `layout.paddingBottom`
+  (0..32; нет значения — как общий `padding`); пока его не меняли, он следует за
+  «Внутренним отступом». `WidgetPreview` учитывает его в превью.
+- **Свободная высота делится между рядами.** Раньше `GridView` прижимал строки к
+  верху, и весь остаток уходил вниз: на 4 иконках 2×2 при `padding 8` отступ снизу
+  был 271 px против 97 сверху и ~54 по бокам. Теперь `stretchGapY` распределяет
+  остаток между рядами (`verticalSpacing = gapY + extra/(rows-1)`), низ становится
+  равен `paddingBottom`.
 
 ### Что изменено в v0.2.15
 

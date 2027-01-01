@@ -79,6 +79,7 @@ export default {
   'editor.gapX': 'Column gap, dp',
   'editor.gapY': 'Row gap, dp',
   'editor.padding': 'Inner padding, dp',
+  'editor.paddingBottom': 'Bottom padding, dp',
   'editor.sort': 'Sort',
   'editor.sort.manual': 'Manual',
   'editor.sort.name': 'By name (A→Z)',

@@ -77,10 +77,16 @@ const padPx = computed(function () {
   return Number(layout.value.padding) + 6;
 });
 
+const padBottomPx = computed(function () {
+  const pb = layout.value.paddingBottom;
+  const n = pb === undefined || pb === null ? layout.value.padding : pb;
+  return Number(n) + 6;
+});
+
 const boxStyle = computed(function () {
   const s = shape.value;
   const style = {
-    padding: padPx.value + 'px',
+    padding: padPx.value + 'px ' + padPx.value + 'px ' + padBottomPx.value + 'px ' + padPx.value + 'px',
     background: 'transparent',
     border: '0 solid transparent',
     boxShadow: '0 10px 26px rgba(0, 0, 0, 0.35)',

@@ -74,8 +74,10 @@ class FolderWidgetProvider : AppWidgetProvider() {
                 rv.setImageViewBitmap(R.id.yashik_bg, renderBackground(ctx, folder, wPx, hPx, density))
 
                 val pad = (folder.paddingDp * density).toInt()
+                val padBottomDp = if (folder.paddingBottomDp >= 0) folder.paddingBottomDp else folder.paddingDp
+                val padBottom = (padBottomDp * density).toInt()
                 val topPad = pad + if (titleVisible && folder.titlePosition != "bottom") titleHeightPx else 0
-                val bottomPad = pad + if (titleVisible && folder.titlePosition == "bottom") titleHeightPx else 0
+                val bottomPad = padBottom + if (titleVisible && folder.titlePosition == "bottom") titleHeightPx else 0
                 rv.setViewPadding(R.id.yashik_content, pad, topPad, pad, bottomPad)
 
                 val accent = YashikColors.themeAccent(ctx)
@@ -119,7 +121,8 @@ class FolderWidgetProvider : AppWidgetProvider() {
                     rv.setInt(R.id.yashik_grid, "setNumColumns", folder.columns)
                 }
                 rv.setInt(R.id.yashik_grid, "setHorizontalSpacing", gapXPx)
-                rv.setInt(R.id.yashik_grid, "setVerticalSpacing", gapYPx)
+                rv.setInt(R.id.yashik_grid, "setVerticalSpacing",
+                    stretchGapY(folder, wPx, hPx, pad, topPad, bottomPad, iconPx, gapXPx, gapYPx, density, metrics))
 
                 rv.setOnClickPendingIntent(R.id.yashik_root, openEditorIntent(ctx, folder.id, widgetId))
 
@@ -151,6 +154,42 @@ class FolderWidgetProvider : AppWidgetProvider() {
             } catch (e: Throwable) {
                 Log.e(TAG, "updateWidget(" + widgetId + "): " + e.message)
             }
+        }
+
+        /// Свободное место по высоте делим между рядами: GridView прижимает
+        /// строки к верху, и при нескольких иконках весь остаток уходил вниз —
+        /// нижний отступ выглядел в разы больше верхнего и боковых.
+        private fun stretchGapY(
+            folder: WidgetFolder,
+            wPx: Int,
+            hPx: Int,
+            pad: Int,
+            topPad: Int,
+            bottomPad: Int,
+            iconPx: Int,
+            gapXPx: Int,
+            gapYPx: Int,
+            density: Float,
+            metrics: android.util.DisplayMetrics
+        ): Int {
+            val n = folder.apps.size
+            if (n == 0) return gapYPx
+            val cols = if (folder.autoGrid) {
+                val avail = wPx - pad * 2
+                Math.max(1, ((avail + gapXPx).toFloat() / (iconPx + gapXPx)).toInt())
+            } else {
+                folder.columns.coerceAtLeast(1)
+            }
+            val rows = (n + cols - 1) / cols
+            if (rows < 2) return gapYPx
+            val labelH = if (folder.showLabels) {
+                (folder.labelSizeSp * metrics.scaledDensity * 1.35f + 2f * density).toInt()
+            } else 0
+            val rowH = iconPx + labelH
+            val availH = hPx - topPad - bottomPad
+            val extra = availH - rows * rowH - (rows - 1) * gapYPx
+            if (extra <= 0) return gapYPx
+            return gapYPx + extra / (rows - 1)
         }
 
         private fun openEditorIntent(ctx: Context, folderId: String, widgetId: Int): PendingIntent {

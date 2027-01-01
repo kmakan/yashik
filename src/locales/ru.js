@@ -79,6 +79,7 @@ export default {
   'editor.gapX': 'Отступ между колонками, dp',
   'editor.gapY': 'Отступ между рядами, dp',
   'editor.padding': 'Внутренний отступ, dp',
+  'editor.paddingBottom': 'Нижний отступ, dp',
   'editor.sort': 'Сортировка',
   'editor.sort.manual': 'Вручную',
   'editor.sort.name': 'По имени (А→Я)',

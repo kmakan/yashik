@@ -89,6 +89,8 @@ export const PRESETS = [
 export function applyPreset(draft, preset) {
   if (!draft || !preset) return draft;
   copyInto(draft.layout, preset.layout);
+  // скин задаёт общий отступ — нижний снова равен ему
+  draft.layout.paddingBottom = preset.layout.padding;
   copyInto(draft.shape, preset.shape);
   copyInto(draft.title, preset.title);
   copyInto(draft.items, preset.items);

@@ -22,6 +22,8 @@ data class WidgetFolder(
     val gapXDp: Int,
     val gapYDp: Int,
     val paddingDp: Int,
+    /// Нижний отступ отдельно; -1 = как `paddingDp`.
+    val paddingBottomDp: Int,
     val sort: String,
     val showLabels: Boolean,
     // фон и форма
@@ -130,6 +132,7 @@ object YashikConfig {
             gapXDp = layout.optInt("gapX", 8).coerceIn(0, 32),
             gapYDp = layout.optInt("gapY", 8).coerceIn(0, 32),
             paddingDp = layout.optInt("padding", 8).coerceIn(0, 32),
+            paddingBottomDp = layout.optInt("paddingBottom", -1).let { if (it < 0) -1 else it.coerceIn(0, 32) },
             sort = layout.optString("sort", "manual"),
             showLabels = layout.optBoolean("showLabels", false),
             shapeKind = shape.optString("kind", "rounded"),
