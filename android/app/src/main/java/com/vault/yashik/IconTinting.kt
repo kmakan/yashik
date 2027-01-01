@@ -194,6 +194,104 @@ object IconTinting {
     /// логотип сидит в safe zone (66 из 108 dp), и маска-foreground даёт
     /// покрытие 3–6 % — на плитке значок виден еле-еле («цвет не поменялся»).
     /// После обрезки силуэт занимает ~90 % кадра.
+    /// Оставляет только крупные связные куски силуэта. У Метро Москвы зимняя
+    /// иконка — буква «М» плюс мелкие снежинки по всему кадру: из-за них bbox
+    /// занимал весь кадр, fitMask не растягивал букву, и силуэт оставался
+    /// крошечным (0.065 кадра). Мелочь < 20 % от самого большого куска — шум.
+    private fun dropSpeckles(mask: Bitmap): Bitmap {
+        val w = mask.width
+        val h = mask.height
+        val step = 2
+        val gw = (w + step - 1) / step
+        val gh = (h + step - 1) / step
+        val grid = BooleanArray(gw * gh)
+        var gy0 = 0
+        while (gy0 < gh) {
+            var gx0 = 0
+            while (gx0 < gw) {
+                var on = false
+                var dy = 0
+                while (dy < step && !on) {
+                    var dx = 0
+                    while (dx < step && !on) {
+                        val x = gx0 * step + dx
+                        val y = gy0 * step + dy
+                        if (x < w && y < h && Color.alpha(mask.getPixel(x, y)) > 24) on = true
+                        dx++
+                    }
+                    dy++
+                }
+                grid[gy0 * gw + gx0] = on
+                gx0++
+            }
+            gy0++
+        }
+        val label = IntArray(gw * gh)
+        val sizes = ArrayList<Int>()
+        val queue = IntArray(gw * gh)
+        var comp = 0
+        var maxSize = 0
+        var i = 0
+        while (i < gw * gh) {
+            if (grid[i] && label[i] == 0) {
+                comp++
+                var head = 0
+                var tail = 0
+                queue[tail++] = i
+                label[i] = comp
+                while (head < tail) {
+                    val cur = queue[head++]
+                    val cx = cur % gw
+                    val cy = cur / gw
+                    var dy = -1
+                    while (dy <= 1) {
+                        var dx = -1
+                        while (dx <= 1) {
+                            val nx = cx + dx
+                            val ny = cy + dy
+                            if (nx in 0 until gw && ny in 0 until gh) {
+                                val ni = ny * gw + nx
+                                if (grid[ni] && label[ni] == 0) {
+                                    label[ni] = comp
+                                    queue[tail++] = ni
+                                }
+                            }
+                            dx++
+                        }
+                        dy++
+                    }
+                }
+                sizes.add(tail)
+                if (tail > maxSize) maxSize = tail
+            }
+            i++
+        }
+        if (maxSize == 0) return mask
+        val minSize = maxSize * 0.2f
+        gy0 = 0
+        while (gy0 < gh) {
+            var gx0 = 0
+            while (gx0 < gw) {
+                val lbl = label[gy0 * gw + gx0]
+                if (lbl == 0 || sizes[lbl - 1] >= minSize) { gx0++; continue }
+                var dy = 0
+                while (dy < step) {
+                    var dx = 0
+                    while (dx < step) {
+                        val x = gx0 * step + dx
+                        val y = gy0 * step + dy
+                        if (x < w && y < h) mask.setPixel(x, y, 0)
+                        dx++
+                    }
+                    dy++
+                }
+                gx0++
+            }
+            gy0++
+        }
+        return mask
+    }
+
     private fun fitMask(mask: Bitmap): Bitmap {
         val w = mask.width
         val h = mask.height
@@ -267,7 +365,7 @@ object IconTinting {
         var fallback: Bitmap? = null
         var fallbackScore = Float.MAX_VALUE
         for (name in chain) {
-            var m = buildMask(d, name, glyphSize)
+            var m = dropSpeckles(buildMask(d, name, glyphSize))
             var cov = coverage(m)
             if (cov < COV_MIN) {
                 // fitMask возвращает ТУ ЖЕ маску, если содержимое уже занимает

@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.19.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.20.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
@@ -92,6 +92,14 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что изменено в v0.2.20
+
+- **Мелкие куски силуэта больше не растягивают bbox.** Зимняя иконка Метро
+  Москвы — буква «М» плюс снежинки по всему кадру: bbox занимал весь кадр,
+  `fitMask` букву не растягивал, и силуэт оставался крошечным (покрытие 0.065).
+  `dropSpeckles` оставляет связные куски ≥ 20 % от самого большого: у Метро
+  остаётся «М» (bbox 0.36×0.43), после растяжки покрытие 0.22 — крупный значок.
 
 ### Что изменено в v0.2.19
 
