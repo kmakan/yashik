@@ -78,7 +78,6 @@ class FolderWidgetProvider : AppWidgetProvider() {
                 val padBottom = (padBottomDp * density).toInt()
                 val topPad = pad + if (titleVisible && folder.titlePosition != "bottom") titleHeightPx else 0
                 val bottomPad = padBottom + if (titleVisible && folder.titlePosition == "bottom") titleHeightPx else 0
-                rv.setViewPadding(R.id.yashik_content, pad, topPad, pad, bottomPad)
 
                 val accent = YashikColors.themeAccent(ctx)
                 val surface = YashikColors.themeSurface(ctx)
@@ -132,6 +131,17 @@ class FolderWidgetProvider : AppWidgetProvider() {
                 rv.setInt(R.id.yashik_grid, "setHorizontalSpacing", gapXPx)
                 rv.setInt(R.id.yashik_grid, "setVerticalSpacing",
                     stretchGapY(folder, cols, hPx, topPad, bottomPad, iconPx, gapYPx, density, metrics))
+                // Один ряд: остаток высоты GridView прижимает к верху, и «Нижний
+                // отступ» (paddingBottom) не работает — низ папки остаётся на
+                // 100+ px больше верхнего. Отдаём остаток в ВЕРХНИЙ отступ:
+                // тогда нижний зазор = ровно paddingBottom (0 → иконки у кромки).
+                var topExtra = 0
+                if (rowsFor(folder, cols) < 2) {
+                    val rowH = iconPx + labelHeightPx(folder, density, metrics)
+                    val extra = hPx - topPad - bottomPad - rowH
+                    if (extra > 0) topExtra = extra
+                }
+                rv.setViewPadding(R.id.yashik_content, pad, topPad + topExtra, pad, bottomPad)
 
                 rv.setOnClickPendingIntent(R.id.yashik_root, openEditorIntent(ctx, folder.id, widgetId))
 
@@ -181,20 +191,29 @@ class FolderWidgetProvider : AppWidgetProvider() {
         ): Int {
             val n = folder.apps.size
             if (n == 0) return gapYPx
-            // layout.rows — фиксированный размер папки (например 2×3): сетка
-            // держит столько рядов, сколько задано, даже если приложений
-            // меньше; лишние приложения листаются. 0 — по содержимому.
-            val computed = (n + cols - 1) / cols
-            val rows = Math.max(computed, folder.rows)
+            val rows = rowsFor(folder, cols)
             if (rows < 2) return gapYPx
-            val labelH = if (folder.showLabels) {
-                (folder.labelSizeSp * metrics.scaledDensity * 1.35f + 2f * density).toInt()
-            } else 0
-            val rowH = iconPx + labelH
+            val rowH = iconPx + labelHeightPx(folder, density, metrics)
             val availH = hPx - topPad - bottomPad
             val extra = availH - rows * rowH - (rows - 1) * gapYPx
             if (extra <= 0) return gapYPx
             return gapYPx + extra / (rows - 1)
+        }
+
+        /// layout.rows — фиксированный размер папки (например 2×3): сетка держит
+        /// столько рядов, сколько задано, даже если приложений меньше; лишние
+        /// приложения листаются. 0 — по содержимому.
+        private fun rowsFor(folder: WidgetFolder, cols: Int): Int {
+            val n = folder.apps.size
+            if (n == 0) return 0
+            val computed = (n + cols - 1) / cols
+            return Math.max(computed, folder.rows)
+        }
+
+        private fun labelHeightPx(folder: WidgetFolder, density: Float, metrics: android.util.DisplayMetrics): Int {
+            return if (folder.showLabels) {
+                (folder.labelSizeSp * metrics.scaledDensity * 1.35f + 2f * density).toInt()
+            } else 0
         }
 
         private fun openEditorIntent(ctx: Context, folderId: String, widgetId: Int): PendingIntent {

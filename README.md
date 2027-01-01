@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.24.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.25.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
@@ -92,6 +92,15 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что изменено в v0.2.25
+
+- **«Нижний отступ» снова работает при одном ряде иконок.** GridView с
+  `weight=1` прижимает строки к верху: свободная высота (у растянутого в ширину
+  виджета — 160 px) уходила вниз, и при «Нижний отступ = 0» зазор снизу оставался
+  больше верхнего. Теперь при одном ряде остаток высоты отдаётся в ВЕРХНИЙ
+  отступ — нижний зазор равен ровно настройке «Нижний отступ».
+  Замер: было низ 559−399 = 160 px при верхнем 32; стало низ 0 px.
 
 ### Что изменено в v0.2.24
 
