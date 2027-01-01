@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.20.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.21.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
@@ -92,6 +92,15 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что изменено в v0.2.21
+
+- **Растянутый в ширину виджет распределяет иконки по всему ряду.** При
+  `autoGrid` GridView получал `numColumns=-1` (AUTO_FIT) и считал колонок больше,
+  чем иконок (6 при 4): сетка занимала только первые колонки — иконки жались
+  влево. Теперь `numColumns` = min(вмещается, число иконок); GridView
+  (STRETCH_COLUMN_WIDTH) растягивает колонки на всю ширину, иконки в них
+  центрируются. Замер: шаги 204 → 286 px, отступы слева/справа 111/441 → 152/154.
 
 ### Что изменено в v0.2.20
 

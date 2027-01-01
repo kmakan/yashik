@@ -112,17 +112,26 @@ class FolderWidgetProvider : AppWidgetProvider() {
                 val iconPx = (folder.iconSizeDp * density).toInt().coerceAtLeast(1)
                 val gapXPx = (folder.gapXDp * density).toInt().coerceAtLeast(0)
                 val gapYPx = (folder.gapYDp * density).toInt().coerceAtLeast(0)
-                if (folder.autoGrid) {
-                    // GridView.AUTO_FIT: число колонок считается по реальной ширине
-                    // GridView в момент layout (растянули/сжали виджет — само подстроится).
-                    rv.setInt(R.id.yashik_grid, "setNumColumns", -1)
-                    rv.setInt(R.id.yashik_grid, "setColumnWidth", iconPx)
+                // Колонок — не больше, чем иконок. При AUTO_FIT их выходило больше
+                // (например 6 при 4 иконках): сетка занимала только первые колонки,
+                // и при растянутом в ширину виджете иконки жались к левому краю.
+                // Задав numColumns ровно по числу иконок, получаем равномерное
+                // распределение по ряду: GridView (STRETCH_COLUMN_WIDTH) растягивает
+                // колонки на всю ширину, иконки центрируются в них.
+                val autoCols = if (folder.autoGrid) {
+                    val avail = wPx - pad * 2
+                    Math.max(1, ((avail + gapXPx).toFloat() / (iconPx + gapXPx)).toInt())
                 } else {
-                    rv.setInt(R.id.yashik_grid, "setNumColumns", folder.columns)
+                    folder.columns.coerceAtLeast(1)
                 }
+                val cols = if (folder.autoGrid) Math.min(autoCols, Math.max(1, folder.apps.size)) else autoCols
+                if (folder.autoGrid) {
+                    rv.setInt(R.id.yashik_grid, "setColumnWidth", iconPx)
+                }
+                rv.setInt(R.id.yashik_grid, "setNumColumns", cols)
                 rv.setInt(R.id.yashik_grid, "setHorizontalSpacing", gapXPx)
                 rv.setInt(R.id.yashik_grid, "setVerticalSpacing",
-                    stretchGapY(folder, wPx, hPx, pad, topPad, bottomPad, iconPx, gapXPx, gapYPx, density, metrics))
+                    stretchGapY(folder, cols, hPx, topPad, bottomPad, iconPx, gapYPx, density, metrics))
 
                 rv.setOnClickPendingIntent(R.id.yashik_root, openEditorIntent(ctx, folder.id, widgetId))
 
@@ -161,25 +170,17 @@ class FolderWidgetProvider : AppWidgetProvider() {
         /// нижний отступ выглядел в разы больше верхнего и боковых.
         private fun stretchGapY(
             folder: WidgetFolder,
-            wPx: Int,
+            cols: Int,
             hPx: Int,
-            pad: Int,
             topPad: Int,
             bottomPad: Int,
             iconPx: Int,
-            gapXPx: Int,
             gapYPx: Int,
             density: Float,
             metrics: android.util.DisplayMetrics
         ): Int {
             val n = folder.apps.size
             if (n == 0) return gapYPx
-            val cols = if (folder.autoGrid) {
-                val avail = wPx - pad * 2
-                Math.max(1, ((avail + gapXPx).toFloat() / (iconPx + gapXPx)).toInt())
-            } else {
-                folder.columns.coerceAtLeast(1)
-            }
             val rows = (n + cols - 1) / cols
             if (rows < 2) return gapYPx
             val labelH = if (folder.showLabels) {
