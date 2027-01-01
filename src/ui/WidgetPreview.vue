@@ -148,7 +148,7 @@ function iconBoxStyle() {
   const size = Math.round((l.iconSize * Number(icons.value.scale || 100)) / 100);
   const shape = icons.value.shape;
   let radius = '22%';
-  if (shape === 'circle') radius = '50%';
+  if (shape === 'circle' || shape === 'system') radius = '50%';
   else if (shape === 'squircle') radius = '30%';
   const style = {
     width: size + 'px',
@@ -166,7 +166,7 @@ function iconBoxStyle() {
 
 function iconShapeStyle() {
   const s = icons.value.shape;
-  if (s === 'circle') return { borderRadius: '50%' };
+  if (s === 'circle' || s === 'system') return { borderRadius: '50%' };
   if (s === 'rounded') return { borderRadius: '22%' };
   if (s === 'squircle') return { borderRadius: '30%' };
   return { borderRadius: '22%' };

@@ -359,7 +359,7 @@ object IconTinting {
         val minSide = minOf(w, h).toFloat()
         val path = Path()
         when (shape) {
-            "circle" -> path.addOval(rect, Path.Direction.CW)
+            "circle", "system" -> path.addOval(rect, Path.Direction.CW)
             "squircle" -> return squirclePath(rect)
             else -> path.addRoundRect(rect, minSide * 0.22f, minSide * 0.22f, Path.Direction.CW)
         }

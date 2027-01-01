@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.16.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.17.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
@@ -92,6 +92,16 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что изменено в v0.2.17
+
+- **«Системная» форма иконок теперь круглая — как системная маска adaptive-иконок.**
+  Раньше «Системная» в коде совпадала со «Скруглённой» (roundRect 22 %), а
+  adaptive-иконки (Adobe Scan, AppSend, Arkuse) система рисует кругом; у
+  AmneziaWG иконка растровая (`BitmapDrawable`) — она одна оставалась почти
+  квадратной. Замер (ширина иконки по верхней кромке, 156 px): «Системная»
+  AmneziaWG 112 px → «Круг» 38 px; после фикса «Системная» 38 px.
+- `WidgetPreview` показывает «Системную» тоже кругом.
 
 ### Что изменено в v0.2.16
 

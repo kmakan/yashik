@@ -1,6 +1,6 @@
 {
   "name": "yashik",
-  "version": "0.2.16",
+  "version": "0.2.17",
   "private": true,
   "license": "MIT",
   "description": "Ящик — папки на главном экране Android с тонировкой иконок (Tauri 2 + Rust + Vue)",
