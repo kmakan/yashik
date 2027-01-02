@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.29.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.30.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
@@ -92,6 +92,20 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что изменено в v0.2.30
+
+- **Короткий тап по пустому месту виджета снова открывает папку на весь экран.**
+  GridView съедал касания мимо элементов: реагировала только полоска padding,
+  поэтому «открывалось одно из множества попыток». Теперь в статической
+  коллекции (Android 12+) элемент сетки занимает ВСЮ свою ячейку (`setViewLayoutHeight`,
+  гравитация CENTER), шаг сетки — ровно «Отступ между рядами», промежутки между
+  колонками ушли в padding элемента (hSpacing=0). Пустое место ячейки —
+  `setOnClickFillInIntent` на корне элемента → `WidgetClickReceiver` открывает
+  `MainActivity` с `ACTION_OPEN_FOLDER`, тап по самой иконке — `setOnClickFillInIntent`
+  на `yashik_item_icon` → запуск приложения. Замер: ячейка [118,243][419,460],
+  иконка [190,273][346,429], центры совпадают (268,351).
+- Старый путь (Android <12 / папки >20 приложений) не менялся.
 
 ### Что изменено в v0.2.29
 

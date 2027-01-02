@@ -11,8 +11,24 @@ import android.content.Intent
 // поэтому запуск делает этот receiver, а не RemoteViews.setOnClickPendingIntent.
 class WidgetClickReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val pkg = intent.getStringExtra(EXTRA_PKG) ?: return
-        if (pkg.isEmpty()) return
+        val pkg = intent.getStringExtra(EXTRA_PKG) ?: ""
+        if (pkg.isEmpty()) {
+            // Касание пустого места ячейки (fill-in intent из элемента сетки):
+            // открыть папку на весь экран.
+            val openId = intent.getStringExtra(FolderWidgetProvider.EXTRA_FOLDER_ID) ?: ""
+            if (openId.isNotEmpty()) {
+                try {
+                    context.startActivity(Intent(context, MainActivity::class.java).apply {
+                        action = FolderWidgetProvider.ACTION_OPEN_FOLDER
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        putExtra(FolderWidgetProvider.EXTRA_FOLDER_ID, openId)
+                        putExtra(FolderWidgetProvider.EXTRA_OPEN_SCREEN, true)
+                    })
+                } catch (t: Throwable) {
+                }
+            }
+            return
+        }
         val activity = intent.getStringExtra(EXTRA_ACTIVITY) ?: ""
         var launch: Intent? = null
         if (activity.isNotEmpty()) {

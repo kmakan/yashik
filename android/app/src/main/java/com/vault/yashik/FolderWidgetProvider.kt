@@ -84,10 +84,37 @@ class FolderWidgetProvider : AppWidgetProvider() {
 
                 val accent = YashikColors.themeAccent(ctx)
                 val surface = YashikColors.themeSurface(ctx)
+                val iconPx = (folder.iconSizeDp * density).toInt().coerceAtLeast(1)
+                val gapXPx = (folder.gapXDp * density).toInt().coerceAtLeast(0)
+                val gapYPx = (folder.gapYDp * density).toInt().coerceAtLeast(0)
+                // Колонок — не больше, чем иконок. При AUTO_FIT их выходило больше
+                // (например 6 при 4 иконках), и при растянутом в ширину виджете
+                // иконки жались к левому краю. Задав numColumns ровно по числу
+                // иконок, получаем равномерное распределение по ряду.
+                val autoCols = if (folder.autoGrid) {
+                    val avail = wPx - pad * 2
+                    Math.max(1, ((avail + gapXPx).toFloat() / (iconPx + gapXPx)).toInt())
+                } else {
+                    folder.columns.coerceAtLeast(1)
+                }
+                val cols = if (folder.autoGrid) Math.min(autoCols, Math.max(1, folder.apps.size)) else autoCols
+                // Сетка = «Колонок» × «Рядов» равных ячеек, иконка — в ЦЕНТРЕ
+                // своей ячейки (как в системной папке лаунчера).
+                val rows = Math.max(1, rowsFor(folder, cols))
+                val rowH = iconPx + labelHeightPx(folder, density, metrics)
+                val availH = hPx - topPad - bottomPad
+                val cellH = ((availH - (rows - 1) * gapYPx) / rows).coerceAtLeast(1)
+
                 // Статическая коллекция (API 31+): элементы едут прямо в RemoteViews,
                 // без RemoteViewsService — виджет обновляется как обычная картинка и
                 // не залипает на кэше адаптера лаунчера.
-                val staticItems = FolderGrid.staticItems(ctx, folder, accent, surface)
+                // С 0.2.30 элемент в статической коллекции = ВСЯ ячейка (высота cellH,
+                // ширина = колонка), а не только иконка: GridView глотает касания мимо
+                // элементов, поэтому пустое место ячейки раньше вообще не реагировало.
+                // Теперь тап мимо иконки приходит в элемент -> открывает папку на весь
+                // экран, тап по самой иконке запускает приложение.
+                val staticItems = FolderGrid.staticItems(ctx, folder, accent, surface, cellH, gapXPx)
+                val cellMode = staticItems != null
                 if (staticItems != null) {
                     val builder = RemoteViews.RemoteCollectionItems.Builder()
                         .setHasStableIds(true)
@@ -111,45 +138,25 @@ class FolderWidgetProvider : AppWidgetProvider() {
                     R.id.yashik_grid,
                     PendingIntent.getBroadcast(ctx, 0, templateIntent, templateFlags)
                 )
-                val iconPx = (folder.iconSizeDp * density).toInt().coerceAtLeast(1)
-                val gapXPx = (folder.gapXDp * density).toInt().coerceAtLeast(0)
-                val gapYPx = (folder.gapYDp * density).toInt().coerceAtLeast(0)
-                // Колонок — не больше, чем иконок. При AUTO_FIT их выходило больше
-                // (например 6 при 4 иконках): сетка занимала только первые колонки,
-                // и при растянутом в ширину виджете иконки жались к левому краю.
-                // Задав numColumns ровно по числу иконок, получаем равномерное
-                // распределение по ряду: GridView (STRETCH_COLUMN_WIDTH) растягивает
-                // колонки на всю ширину, иконки центрируются в них.
-                val autoCols = if (folder.autoGrid) {
-                    val avail = wPx - pad * 2
-                    Math.max(1, ((avail + gapXPx).toFloat() / (iconPx + gapXPx)).toInt())
-                } else {
-                    folder.columns.coerceAtLeast(1)
-                }
-                val cols = if (folder.autoGrid) Math.min(autoCols, Math.max(1, folder.apps.size)) else autoCols
                 if (folder.autoGrid) {
                     rv.setInt(R.id.yashik_grid, "setColumnWidth", iconPx)
                 }
                 rv.setInt(R.id.yashik_grid, "setNumColumns", cols)
-                rv.setInt(R.id.yashik_grid, "setHorizontalSpacing", gapXPx)
-                // «Отступ между рядами» — ровно то, что задано: свободную высоту
-                // в промежуток между рядами не размазываем (иначе при 2×2 и gapY=0
-                // между рядами дыра в целый ряд иконок). Остаток высоты уходит
-                // в ВЕРХНИЙ отступ: тогда нижний зазор = ровно «Нижний отступ»,
-                // а содержимое прижато к низу папки.
-                // Сетка = «Колонок» × «Рядов» ячеек, иконка — в ЦЕНТРЕ своей
-                // ячейки (как в системной папке лаунчера). По горизонтали так и
-                // работало (GridView растягивает колонки), по вертикали свободное
-                // место раньше уходило одним куском. cellH — высота ячейки,
-                // шаг = cellH + gapY, сверху половина свободного места ячейки.
-                val rows = Math.max(1, rowsFor(folder, cols))
-                val rowH = iconPx + labelHeightPx(folder, density, metrics)
-                val availH = hPx - topPad - bottomPad
-                val cellH = (availH - (rows - 1) * gapYPx) / rows
-                val spacing = (cellH + gapYPx - rowH).coerceAtLeast(0)
-                val topExtra = ((cellH - rowH) / 2).coerceAtLeast(0)
-                rv.setInt(R.id.yashik_grid, "setVerticalSpacing", spacing)
-                rv.setViewPadding(R.id.yashik_content, pad, topPad + topExtra, pad, bottomPad)
+                if (cellMode) {
+                    // Между колонками — padding элемента (hSpacing=0): «дырок» в сетке,
+                    // куда тап проваливается, не остаётся.
+                    rv.setInt(R.id.yashik_grid, "setHorizontalSpacing", 0)
+                    rv.setInt(R.id.yashik_grid, "setVerticalSpacing", gapYPx)
+                    rv.setViewPadding(R.id.yashik_content, pad, topPad, pad, bottomPad)
+                } else {
+                    // Старый путь (Android <12 / папки больше 20 приложений): элемент
+                    // wrap_content, свободную высоту ячейки отдаём в spacing и top.
+                    rv.setInt(R.id.yashik_grid, "setHorizontalSpacing", gapXPx)
+                    val spacing = (cellH + gapYPx - rowH).coerceAtLeast(0)
+                    val topExtra = ((cellH - rowH) / 2).coerceAtLeast(0)
+                    rv.setInt(R.id.yashik_grid, "setVerticalSpacing", spacing)
+                    rv.setViewPadding(R.id.yashik_content, pad, topPad + topExtra, pad, bottomPad)
+                }
 
                 rv.setOnClickPendingIntent(R.id.yashik_root, openScreenIntent(ctx, folder.id, widgetId))
 
