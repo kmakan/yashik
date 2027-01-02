@@ -1,6 +1,6 @@
 # Карточка магазина: «Ящик» (Yashik)
 
-Пакет: `com.vault.yashik` · версия: 0.2.30 (`versionCode` 2030) · APK: `~/Downloads/yashik-0.2.30.apk`
+Пакет: `com.vault.yashik` · версия: 0.2.31 (`versionCode` 2031) · APK: `~/Downloads/yashik-0.2.31.apk`
 Тип: бесплатное, без встроенных покупок и рекламы.
 
 ## Ссылки

@@ -7,7 +7,7 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 
 Страница приложения: https://kmakan.github.io/yashik/
 Политика конфиденциальности: https://kmakan.github.io/yashik/privacy.html (EN: `/en/privacy.html`).
-Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.30.apk`).
+Последний релиз: https://github.com/kmakan/yashik/releases/latest (`yashik-0.2.31.apk`).
 Карточка магазина (тексты RU/EN): `store/listing.md`, скриншоты 9:16 — `store/screenshots/`.
 
 ## Скриншоты
@@ -92,6 +92,17 @@ Tauri 2 + Rust + Vue 3 (JS), Android-виджет — нативный Kotlin.
 один файл `folders.json` (ADR-001, ADR-002).
 
 Исследование конкурентов и фичсет — [docs/RESEARCH.md](docs/RESEARCH.md).
+
+### Что изменено в v0.2.31
+
+- **Пустое место папки теперь везде кликабельно.** В 0.2.30 оставались «мёртвые»
+  полосы: между рядами (verticalSpacing GridView) и пустые клетки неполного
+  последнего ряда (при 11 приложениях в сетке 4×3 — 12-я клетка без элемента).
+  Теперь «отступ между рядами» ушёл внутрь элемента (bottomGap; у последнего ряда
+  0), verticalSpacing = 0, а недостающие клетки добиваются пустыми элементами
+  (`FolderGrid.fillerViews`) с тем же fill-in intent «открыть папку на весь экран».
+- Иконки остались на прежних местах: центр иконки = центр ячейки (замер 0.2.31:
+  ячейка [118,243][419,492], иконка [190,273][346,429]).
 
 ### Что изменено в v0.2.30
 

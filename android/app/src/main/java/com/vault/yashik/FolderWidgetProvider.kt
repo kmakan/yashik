@@ -113,7 +113,7 @@ class FolderWidgetProvider : AppWidgetProvider() {
                 // элементов, поэтому пустое место ячейки раньше вообще не реагировало.
                 // Теперь тап мимо иконки приходит в элемент -> открывает папку на весь
                 // экран, тап по самой иконке запускает приложение.
-                val staticItems = FolderGrid.staticItems(ctx, folder, accent, surface, cellH, gapXPx)
+                val staticItems = FolderGrid.staticItems(ctx, folder, accent, surface, cellH, gapXPx, gapYPx, cols, rows)
                 val cellMode = staticItems != null
                 if (staticItems != null) {
                     val builder = RemoteViews.RemoteCollectionItems.Builder()
@@ -146,7 +146,9 @@ class FolderWidgetProvider : AppWidgetProvider() {
                     // Между колонками — padding элемента (hSpacing=0): «дырок» в сетке,
                     // куда тап проваливается, не остаётся.
                     rv.setInt(R.id.yashik_grid, "setHorizontalSpacing", 0)
-                    rv.setInt(R.id.yashik_grid, "setVerticalSpacing", gapYPx)
+                    // Между рядами — не spacing GridView, а bottomGap внутри элемента
+                    // (у последнего ряда 0): иначе полоса между рядами — мёртвая зона.
+                    rv.setInt(R.id.yashik_grid, "setVerticalSpacing", 0)
                     rv.setViewPadding(R.id.yashik_content, pad, topPad, pad, bottomPad)
                 } else {
                     // Старый путь (Android <12 / папки больше 20 приложений): элемент
